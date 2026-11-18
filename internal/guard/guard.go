@@ -64,6 +64,8 @@ const sleepGap = 30 * time.Second
 const (
 	// FastCheck is the re-check interval while something is wrong.
 	FastCheck = 2 * time.Second
+	// OfflineRetry: how soon a failed check is repeated before saying "offline".
+	OfflineRetry = 2 * time.Second
 	// probeStuck guards against a check that never reports back.
 	probeStuck = 30 * time.Second
 	historyLen = 50
@@ -139,6 +141,7 @@ type Guard struct {
 	lastStep     time.Time
 	dnsWarned    string
 	asleep       bool      // between WillSleep and the wake
+	failedOnce   bool      // the last check failed while we were online: one more try before "offline"
 	wokeAt       time.Time // probes started before this don't count
 
 	counters Counters
@@ -403,6 +406,16 @@ func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 	}
 
 	if r.Err != nil {
+		// One failed check while online is often a slow DNS resolver, not a
+		// lost connection: ask again shortly before freezing anything. While
+		// the services don't answer, the apps' traffic isn't going out either,
+		// and a network change is still caught at once by the fingerprint.
+		if g.known && !g.offline && g.ip != "" && !g.failedOnce {
+			g.failedOnce = true
+			g.nextCheck = now.Add(OfflineRetry)
+			return
+		}
+		g.failedOnce = false
 		if !g.offline {
 			g.emit(now, Event{Kind: EvOffline})
 		}
@@ -425,6 +438,7 @@ func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 		return
 	}
 
+	g.failedOnce = false
 	if g.offline {
 		g.emit(now, Event{Kind: EvOnline, IP: r.IP, Country: r.Country})
 	} else if g.ip != "" && r.IP != g.ip {

@@ -226,6 +226,8 @@ func TestOffline(t *testing.T) {
 	h.step(0)
 	h.probe("64.137.54.87", "NL")
 	h.step(time.Second)
+	h.offline() // the first failure is retried (slow DNS)
+	h.step(OfflineRetry)
 	h.offline()
 	h.want(Suspect)
 	if s := h.g.Snapshot(h.now); s.Reason != Offline || !s.Offline {
