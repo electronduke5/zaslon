@@ -329,12 +329,24 @@ func (g *Guard) Step(now time.Time) {
 	}
 
 	for _, gr := range g.groups {
-		if gr.status == Suspect && !g.asleep && now.Sub(gr.since) >= g.cfg.Grace.D() {
+		if gr.status == Suspect && !g.asleep && !g.cfg.KeepFrozen && now.Sub(gr.since) >= g.cfg.Grace.D() {
 			g.toBlocked(now, gr)
 		}
 	}
 	g.enforce(now)
 	g.publish(now)
+}
+
+// CloseNow closes the frozen apps at once instead of waiting out the grace period.
+func (g *Guard) CloseNow(now time.Time) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	defer g.publish(now)
+	for _, gr := range g.groups {
+		if gr.status == Suspect && len(gr.frozen) > 0 {
+			g.toBlocked(now, gr)
+		}
+	}
 }
 
 // WillSleep freezes the protected apps before the computer sleeps. On wake the
@@ -567,7 +579,11 @@ func (g *Guard) toBlocked(now time.Time, gr *group) {
 	gr.status, gr.since, gr.notifiedKO = Blocked, now, false
 	apps := procs.AppNames(mapValues(gr.frozen))
 	for pid, p := range gr.frozen {
-		_ = g.d.Procs.Close(p)
+		if g.cfg.ClosePolitely {
+			_ = g.d.Procs.Close(p) // SIGTERM, then it runs again to handle it
+		} else {
+			_ = g.d.Procs.Kill(p) // still frozen: it never gets the network back
+		}
 		gr.closing[pid] = now
 	}
 	gr.frozen = map[int]procs.Proc{}
@@ -644,9 +660,14 @@ func (g *Guard) enforce(now time.Time) {
 
 	if !g.recovered {
 		// If Zaslon crashed while apps were frozen, they would stay frozen forever.
+		// Only apps that may run now are resumed: the others (all of them right
+		// after start, while the first check runs) are frozen and owned by their
+		// group below, so they are released by the normal path, never early.
 		g.recovered = true
 		for _, p := range list {
-			_ = g.d.Procs.Resume(p)
+			if gr := groupOf[p.AppID]; gr != nil && (g.paused(now) || gr.status == OK) {
+				_ = g.d.Procs.Resume(p)
+			}
 		}
 	}
 

@@ -50,6 +50,9 @@ const L = {
     o_offline: "Замораживать без интернета", o_offline_d: "Когда интернет пропал целиком",
     o_ipv6: "Проверять IPv6", o_ipv6_d: "Ловит VPN, которые заворачивают только IPv4",
     o_dns: "Утечка DNS", o_dns_d: "Запросы к сайтам идут мимо VPN", dns_warn: "Предупреждать", dns_block: "Замораживать", dns_off: "Не проверять",
+    o_keep: "Не закрывать программы", o_keep_d: "Ждут замороженными, пока не вернётся разрешённый IP: несохранённое не пропадёт",
+    o_polite: "Закрывать вежливо", o_polite_d: "Разморозить, чтобы программа сохранилась и вышла сама. На эти секунды у неё есть сеть с неразрешённым IP",
+    close_now: "Закрыть программы сейчас",
     o_grace: "Ждать разрешённый IP", o_grace_d: "Потом приложения закрываются", o_close: "Ждать закрытия", o_close_d: "Потом закрыть принудительно",
     o_interval: "Сверять IP раз в", o_interval_d: "Когда всё в порядке", o_agree: "Сервисов должны совпасть", o_agree_d: "Чтобы поверить IP",
     o_menubar: "Рядом со значком", mb_ip: "Страна и IP", mb_country: "Только страна", mb_icon: "Ничего",
@@ -107,6 +110,9 @@ const L = {
     o_offline: "Freeze when offline", o_offline_d: "When the internet is gone entirely",
     o_ipv6: "Check IPv6", o_ipv6_d: "Catches VPNs that tunnel IPv4 only",
     o_dns: "DNS leaks", o_dns_d: "Lookups bypass the VPN", dns_warn: "Warn", dns_block: "Freeze", dns_off: "Don't check",
+    o_keep: "Don't close the apps", o_keep_d: "They wait frozen until an allowed IP is back: nothing unsaved is lost",
+    o_polite: "Close politely", o_polite_d: "Un-freeze so the app can save and quit on its own. For those seconds it has network access with a disallowed IP",
+    close_now: "Close the apps now",
     o_grace: "Wait for an allowed IP", o_grace_d: "Then the apps are closed", o_close: "Wait for apps to quit", o_close_d: "Then force them",
     o_interval: "Check the IP every", o_interval_d: "While all is well", o_agree: "Services must agree", o_agree_d: "To trust an IP",
     o_menubar: "Next to the icon", mb_ip: "Country and IP", mb_country: "Country only", mb_icon: "Nothing",
@@ -189,6 +195,8 @@ function heroActions() {
     a.push(`<button class="btn primary" data-op="allow_current_ip">${t("allow_ip")}</button>`);
     if (S.country) a.push(`<button class="btn" data-op="allow_current_country">${t("allow_country")}: ${country(S.country)}</button>`);
   }
+  if (S.status === "frozen" && S.reason !== "net" && S.apps.some((x) => x.running && x.status === "frozen"))
+    a.push(`<button class="btn danger" data-op="close_now">${t("close_now")}</button>`);
   a.push(`<button class="btn" data-op="check_now">${t("check")}</button>`);
   a.push(`<select class="btn" id="pauseSel"><option value="">${t("pause")}…</option><option value="15">${t("pause15")}</option><option value="60">${t("pause60")}</option><option value="0">${t("pauseF")}</option></select>`);
   return a.join("");
@@ -204,7 +212,7 @@ function heroTitle() {
 function heroSub() {
   const lines = [];
   if (!S.paused && (S.status === "frozen" || S.status === "blocked") && S.reasonText) {
-    lines.push(esc(S.reasonText) + (S.status === "frozen" && S.reason !== "net" ? ` · ${t("close_in")} ${S.graceLeft} ${t("sec")}` : ""));
+    lines.push(esc(S.reasonText) + (S.status === "frozen" && S.reason !== "net" && !S.settings.keep_frozen ? ` · ${t("close_in")} ${S.graceLeft} ${t("sec")}` : ""));
   }
   const run = S.apps.filter((a) => a.running);
   if (!run.length) lines.push(t("no_apps"));
@@ -215,7 +223,7 @@ function heroSub() {
 function overview() {
   const icon = { ok: "check", frozen: "snow", starting: "snow", blocked: "stop", paused: "pause" }[S.status];
   const grace = S.settings.grace || 1;
-  const bar = S.status === "frozen" && S.reason !== "net" ? `<div class="bar" style="width:${Math.max(0, (S.graceLeft / grace) * 100)}%"></div>` : "";
+  const bar = S.status === "frozen" && S.reason !== "net" && !S.settings.keep_frozen ? `<div class="bar" style="width:${Math.max(0, (S.graceLeft / grace) * 100)}%"></div>` : "";
   const upd = S.update ? `<div class="banner"><b>${t("update_avail")} ${esc(S.update)}</b><span class="grow"></span><button class="btn primary" data-op="install_update">${t("update_btn")}</button></div>` : "";
   const ipV = S.offline ? t("offline") : S.ip ? esc(S.ip) : t("checking");
   const others = S.others && S.others.length ? `<div class="s">${t("others")}: ${S.others.map(esc).join(", ")}</div>` : "";
@@ -370,8 +378,10 @@ function settings() {
     ${toggleSet("block_when_offline", t("o_offline"), t("o_offline_d"), s.block_when_offline)}
     ${toggleSet("check_ipv6", t("o_ipv6"), t("o_ipv6_d"), s.check_ipv6)}
     ${selSet("dns_check", t("o_dns"), t("o_dns_d"), s.dns_check, [["warn", t("dns_warn")], ["block", t("dns_block")], ["off", t("dns_off")]])}
-    ${numSet("grace", t("o_grace"), t("o_grace_d"), s.grace)}
-    ${numSet("close_timeout", t("o_close"), t("o_close_d"), s.close_timeout)}
+    ${toggleSet("keep_frozen", t("o_keep"), t("o_keep_d"), s.keep_frozen)}
+    ${s.keep_frozen ? "" : numSet("grace", t("o_grace"), t("o_grace_d"), s.grace)}
+    ${s.keep_frozen ? "" : toggleSet("close_politely", t("o_polite"), t("o_polite_d"), s.close_politely)}
+    ${s.keep_frozen || !s.close_politely ? "" : numSet("close_timeout", t("o_close"), t("o_close_d"), s.close_timeout)}
     ${numSet("check_interval", t("o_interval"), t("o_interval_d"), s.check_interval)}
     ${numSet("min_agree", t("o_agree"), t("o_agree_d"), s.min_agree, "")}
   </div>

@@ -171,13 +171,9 @@ func TestGraceRunsOutThenBlockedThenAutoUnblock(t *testing.T) {
 
 	h.step(21 * time.Second)
 	h.want(Blocked)
-	if !h.p.closed[claude.PID] {
-		t.Fatal("claude not asked to close after grace")
-	}
-	// Still running after close_timeout: force.
-	h.step(6 * time.Second)
-	if !h.p.killed[claude.PID] {
-		t.Fatal("claude not killed after close_timeout")
+	// Closed while still frozen: it never runs again with the wrong IP.
+	if !h.p.killed[claude.PID] || h.p.closed[claude.PID] {
+		t.Fatal("claude not closed in the freeze after grace")
 	}
 	h.p.remove(claude.PID)
 	h.step(500 * time.Millisecond)

@@ -17,6 +17,7 @@ const L = {
     trusted: "Доверенная сеть", close_in: "закрою через", sec: "сек", s: "с",
     protect: "Защищаю", frozen_l: "На паузе", none: "Защищаемые приложения не запущены", none_set: "Приложения не выбраны.", choose: "Выбрать",
     running: "работает", frozen: "пауза", blocked: "закрыто",
+    close_now: "Закрыть программы сейчас",
     pause: "Пауза", check: "Проверить IP", trust: "Эта сеть\nдоверенная", trusted_a: "Сеть\nдоверенная", panel: "Панель",
     p15: "15 мин", p60: "1 час", pF: "До перезапуска", unpause: "Включить защиту",
     allow_ip: "Разрешить этот IP", allow_country: "Разрешить всю страну", pause15: "Пауза защиты на 15 мин",
@@ -38,6 +39,7 @@ const L = {
     trusted: "Trusted network", close_in: "closing in", sec: "sec", s: "s",
     protect: "Protecting", frozen_l: "Paused", none: "No protected apps are running", none_set: "No apps selected.", choose: "Choose",
     running: "running", frozen: "paused", blocked: "closed",
+    close_now: "Close the apps now",
     pause: "Pause", check: "Check IP", trust: "Trust this\nnetwork", trusted_a: "Trusted\nnetwork", panel: "Panel",
     p15: "15 min", p60: "1 hour", pF: "Until restart", unpause: "Turn protection on",
     allow_ip: "Allow this IP", allow_country: "Allow the whole country", pause15: "Pause protection for 15 min",
@@ -152,7 +154,7 @@ function hero() {
   const st = S.status;
   let title = t("h_" + st);
   if (S.paused) title += " " + (S.pausedUntil === "forever" ? t("paused_forever") : `${t("paused_until")} ${esc(S.pausedUntil)}`);
-  const countdown = st === "frozen" && S.reason !== "net" && !S.paused;
+  const countdown = st === "frozen" && S.reason !== "net" && !S.paused && !S.settings.keep_frozen;
   const grace = S.settings.grace || 20;
   const ring = countdown
     ? `<div class="ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="26"/><circle class="fg" cx="29" cy="29" r="26" style="stroke-dashoffset:${(163.4 * (1 - Math.max(0, S.graceLeft) / grace)).toFixed(1)}"/></svg><span>${S.graceLeft}<small>${t("sec")}</small></span></div>`
@@ -196,8 +198,10 @@ function actions() {
   const alarm = (S.status === "frozen" && S.reason !== "net") || S.status === "blocked";
   if (alarm && S.ip && !S.allowedNow && (S.reason === "ip" || S.reason === "v6")) {
     const c = S.country ? `<button class="btn" data-op="allow_current_country">${t("allow_country")} <small>${country(S.country)}</small></button>` : "";
+    const close = S.status === "frozen" && S.apps.some((a) => a.running && a.status === "frozen")
+      ? `<button class="btn" data-op="close_now">${t("close_now")}</button>` : "";
     return `<div class="stack"><button class="btn" data-op="allow_current_ip">${t("allow_ip")}</button>${c}
-      <button class="btn" data-op="pause" data-min="15">${t("pause15")}</button></div>`;
+      <button class="btn" data-op="pause" data-min="15">${t("pause15")}</button>${close}</div>`;
   }
   const third = S.network
     ? `<button class="act" data-panel="networks">${svg("homeok")}${br(t("trusted_a"))}</button>`

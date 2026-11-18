@@ -110,6 +110,7 @@ var msgs = map[string]map[string]string{
 		"reason.offline":    "нет интернета",
 		"reason.net":        "сеть изменилась",
 		"reason.sleep":      "компьютер спал",
+		"frozen.keep":       "%s: заморожено, жду разрешённый IP",
 		"sleeping":          "Проверяю IP после сна…",
 		"cfg.error.t":       "Ошибка в настройках",
 		"cfg.error.b":       "%v. Работаю со старыми настройками.",
@@ -239,6 +240,7 @@ var msgs = map[string]map[string]string{
 		"reason.offline":    "no internet",
 		"reason.net":        "network changed",
 		"reason.sleep":      "the computer slept",
+		"frozen.keep":       "%s: frozen, waiting for an allowed IP",
 		"sleeping":          "Checking the IP after sleep…",
 		"cfg.error.t":       "Settings error",
 		"cfg.error.b":       "%v. Keeping the previous settings.",
@@ -367,6 +369,11 @@ func StatusLine(s guard.Snapshot) string {
 			return T("netchanged")
 		case guard.Sleeping:
 			return T("sleeping")
+		}
+		if s.Config != nil && s.Config.KeepFrozen {
+			return T("frozen.keep", reasonText(s.Reason))
+		}
+		switch s.Reason {
 		case guard.Offline:
 			return T("frozen.offline", Dur(s.GraceLeft))
 		case guard.IPv6Leak:

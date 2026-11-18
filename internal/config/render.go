@@ -14,7 +14,7 @@ var CommentLang = "ru"
 type tpl struct {
 	rules, trusted, dns string
 	header, apps, appsList, custom, allow, ips, countries, ping,
-	freeze, offline, grace, closeT, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
+	freeze, offline, grace, closeT, keepFrozen, polite, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
 }
 
 var templates = map[string]tpl{
@@ -41,6 +41,8 @@ var templates = map[string]tpl{
 		offline:   "# Пропал интернет - тоже заморозить.",
 		grace:     "# Сколько держать приложения замороженными, ожидая разрешённый IP. Потом - закрыть.",
 		closeT:    "# Сколько ждать, пока приложение закроется само, прежде чем завершить принудительно.",
+		keepFrozen: "# Не закрывать программы: держать замороженными, пока не вернётся разрешённый IP.\n# Несохранённое не пропадёт, но и работать они не будут.",
+		polite:    "# Закрывать вежливо: разморозить, чтобы программа сохранилась и вышла сама.\n# На это время у неё есть сеть с неразрешённым IP. По умолчанию закрывается прямо в заморозке.",
 		interval:  "# Как часто сверять внешний IP, когда всё в порядке (не меньше 3s).",
 		services:  "# Откуда узнавать внешний IP. Можно поставить свой сервер, отдающий IP текстом.",
 		agree:     "# Сколько сервисов должны назвать один и тот же IP, чтобы ему поверить.\n# Если хоть один называет другой адрес - это похоже на утечку, приложения не разморозятся.",
@@ -73,6 +75,8 @@ var templates = map[string]tpl{
 		offline:   "# Internet is gone - freeze too.",
 		grace:     "# How long to keep apps frozen waiting for an allowed IP before closing them.",
 		closeT:    "# How long to wait for an app to quit on its own before force-closing it.",
+		keepFrozen: "# Don't close the apps: keep them frozen until an allowed IP is back.\n# Nothing unsaved is lost, but they don't work either.",
+		polite:    "# Close politely: un-freeze so the app can save and quit on its own.\n# Meanwhile it has network access with a disallowed IP. By default apps are closed while frozen.",
 		interval:  "# How often to re-check the public IP while everything is fine (3s minimum).",
 		services:  "# Where to get the public IP from. Any server that returns the IP as plain text works.",
 		agree:     "# How many services must report the same IP to trust it.\n# If any one reports a different address it looks like a leak, and apps stay frozen.",
@@ -166,6 +170,8 @@ func Render(c *Config) string {
 	fmt.Fprintf(&b, "%s\nblock_when_offline: %t\n\n", t.offline, c.BlockWhenOffline)
 	fmt.Fprintf(&b, "%s\ngrace: %s\n\n", t.grace, c.Grace)
 	fmt.Fprintf(&b, "%s\nclose_timeout: %s\n\n", t.closeT, c.CloseTimeout)
+	fmt.Fprintf(&b, "%s\nkeep_frozen: %t\n\n", t.keepFrozen, c.KeepFrozen)
+	fmt.Fprintf(&b, "%s\nclose_politely: %t\n\n", t.polite, c.ClosePolitely)
 	fmt.Fprintf(&b, "%s\ncheck_interval: %s\n\n", t.interval, c.CheckInterval)
 	fmt.Fprintf(&b, "%s\nip_services:%s\n\n", t.services, list(c.IPServices))
 	fmt.Fprintf(&b, "%s\nmin_agree: %d\n\n", t.agree, c.MinAgree)

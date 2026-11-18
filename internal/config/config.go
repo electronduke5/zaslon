@@ -67,6 +67,11 @@ type Config struct {
 	BlockWhenOffline      bool     `yaml:"block_when_offline"`
 	Grace                 Duration `yaml:"grace"`
 	CloseTimeout          Duration `yaml:"close_timeout"`
+	// KeepFrozen never closes the apps: they wait frozen until an allowed IP is back.
+	KeepFrozen bool `yaml:"keep_frozen"`
+	// ClosePolitely un-freezes apps so they can quit on their own (and save), at
+	// the cost of a moment with network access; by default they are closed frozen.
+	ClosePolitely bool `yaml:"close_politely"`
 	CheckInterval         Duration `yaml:"check_interval"`
 
 	IPServices    []string `yaml:"ip_services"`
