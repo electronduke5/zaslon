@@ -123,3 +123,36 @@ func joinArgs(argv []string) string {
 	}
 	return b.String()
 }
+
+func infoOf(kp *unix.KinfoProc) pinfo {
+	return pinfo{
+		name:    unix.ByteSliceToString(kp.Proc.P_comm[:]),
+		ppid:    int(kp.Eproc.Ppid),
+		pgid:    int(kp.Eproc.Pgid),
+		tty:     kp.Eproc.Tdev != -1 && kp.Eproc.Tdev != 0,
+		stopped: kp.Proc.P_stat == 4, // SSTOP
+	}
+}
+
+func procInfo(pid int) (pinfo, bool) {
+	kp, err := unix.SysctlKinfoProc("kern.proc.pid", pid)
+	if err != nil || int(kp.Proc.P_pid) != pid {
+		return pinfo{}, false
+	}
+	return infoOf(kp), true
+}
+
+// stoppedChild reports whether a child of ppid other than except is stopped.
+func stoppedChild(ppid, except int) bool {
+	kps, err := unix.SysctlKinfoProcSlice("kern.proc.all")
+	if err != nil {
+		return false
+	}
+	for i := range kps {
+		kp := &kps[i]
+		if pid := int(kp.Proc.P_pid); pid != except && int(kp.Eproc.Ppid) == ppid && kp.Proc.P_stat == 4 {
+			return true
+		}
+	}
+	return false
+}

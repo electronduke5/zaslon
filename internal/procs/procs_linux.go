@@ -97,3 +97,41 @@ func send(p Proc, sig syscall.Signal) error {
 	}
 	return nil
 }
+
+// procInfo reads /proc/<pid>/stat: comm (2), state (3), ppid (4), pgrp (5), tty_nr (7).
+func procInfo(pid int) (pinfo, bool) {
+	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
+	if err != nil {
+		return pinfo{}, false
+	}
+	s := string(b)
+	l, r := strings.IndexByte(s, '('), strings.LastIndexByte(s, ')')
+	if l < 0 || r < l {
+		return pinfo{}, false
+	}
+	f := strings.Fields(s[r+1:]) // f[0] is field 3
+	if len(f) < 5 {
+		return pinfo{}, false
+	}
+	ppid, _ := strconv.Atoi(f[1])
+	pgid, _ := strconv.Atoi(f[2])
+	tty, _ := strconv.Atoi(f[4])
+	return pinfo{name: s[l+1 : r], ppid: ppid, pgid: pgid, tty: tty != 0, stopped: f[0] == "T"}, true
+}
+
+func stoppedChild(ppid, except int) bool {
+	ents, err := os.ReadDir("/proc")
+	if err != nil {
+		return false
+	}
+	for _, e := range ents {
+		pid, err := strconv.Atoi(e.Name())
+		if err != nil || pid == except {
+			continue
+		}
+		if in, ok := procInfo(pid); ok && in.ppid == ppid && in.stopped {
+			return true
+		}
+	}
+	return false
+}

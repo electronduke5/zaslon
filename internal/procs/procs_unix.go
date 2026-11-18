@@ -15,8 +15,6 @@ func signal(pid int, sig syscall.Signal) error {
 	return err
 }
 
-func (c *osController) Freeze(p Proc) error { return send(p, syscall.SIGSTOP) }
-func (c *osController) Resume(p Proc) error { return send(p, syscall.SIGCONT) }
 func (c *osController) Kill(p Proc) error   { return send(p, syscall.SIGKILL) }
 
 // Close sends SIGTERM and then SIGCONT: a stopped process only handles
