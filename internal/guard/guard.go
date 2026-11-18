@@ -52,7 +52,11 @@ const (
 	Unconfirmed         // services disagree about the IP, or too few answered
 	DNSLeak             // DNS lookups go out somewhere else than the VPN (dns_check: block)
 	Sleeping            // the computer slept: wait for a check made after the wake
+	RouteLeak           // the app's own service sees an address that isn't allowed
 )
+
+// Route is what an AI service's server sees: address and country.
+type Route struct{ IP, Country string }
 
 // Quiet: a routine hold that isn't worth a notification.
 func (r Reason) Quiet() bool { return r == NetChanged || r == Sleeping }
@@ -81,7 +85,10 @@ type ProbeResult struct {
 	IP6, Country6   string   // public IPv6, empty if there is none
 	DNS, DNSCountry string   // public address of the DNS resolver in use
 	NetID           string   // identifies the local network (the router's MAC)
-	Err             error
+	// Routes: per app preset id, what its services' servers see. Missing means
+	// not checked or no answer, which is not a leak.
+	Routes map[string][]Route
+	Err    error
 }
 
 type Deps struct {
@@ -142,6 +149,7 @@ type Guard struct {
 	dnsWarned    string
 	asleep       bool      // between WillSleep and the wake
 	failedOnce   bool      // the last check failed while we were online: one more try before "offline"
+	routes       map[string][]Route
 	wokeAt       time.Time // probes started before this don't count
 
 	counters Counters
@@ -459,6 +467,7 @@ func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 	g.offline, g.ip, g.country = false, r.IP, r.Country
 	g.ip6, g.cc6, g.votes, g.others = r.IP6, r.Country6, r.Votes, r.Others
 	g.dns, g.dnsCC = r.DNS, r.DNSCountry
+	g.routes = r.Routes
 
 	if g.cfg.Allow.IsEmpty() {
 		// First run: whatever network the user installed Zaslon on is the right one.
@@ -497,7 +506,32 @@ func (g *Guard) verdict(gr *group) Reason {
 	if g.cfg.DNSCheck == "block" && g.dnsLeak(a) {
 		return DNSLeak
 	}
+	if g.cfg.RouteCheck {
+		for _, t := range gr.tgts {
+			for _, rt := range g.routes[t.ID] {
+				if !a.Matches(rt.IP, rt.Country) {
+					return RouteLeak
+				}
+			}
+		}
+	}
 	return NoReason
+}
+
+// routeLeaks lists, per app name, the service addresses that aren't allowed for its group.
+func (g *Guard) routeLeaks() map[string][]Route {
+	out := map[string][]Route{}
+	for _, gr := range g.groups {
+		a := g.allowFor(gr)
+		for _, t := range gr.tgts {
+			for _, rt := range g.routes[t.ID] {
+				if !a.Matches(rt.IP, rt.Country) {
+					out[t.Name] = append(out[t.Name], rt)
+				}
+			}
+		}
+	}
+	return out
 }
 
 func (g *Guard) reevaluateAll(now time.Time) {

@@ -77,6 +77,8 @@ type Config struct {
 	IPServices    []string `yaml:"ip_services"`
 	MinAgree      int      `yaml:"min_agree"`
 	CheckIPv6     bool     `yaml:"check_ipv6"`
+	// RouteCheck asks the AI services themselves which address they see.
+	RouteCheck bool `yaml:"route_check"`
 	DNSCheck      string   `yaml:"dns_check"`
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`
@@ -111,6 +113,7 @@ func Default() *Config {
 		IPServices:            append([]string(nil), DefaultIPServices...),
 		MinAgree:              2,
 		CheckIPv6:             true,
+		RouteCheck:            true,
 		DNSCheck:              "warn",
 		IPv6Services:          append([]string(nil), DefaultIPv6Services...),
 		MenuBar:               "ip",

@@ -53,6 +53,7 @@ const L = {
     o_keep: "Не закрывать программы", o_keep_d: "Ждут замороженными, пока не вернётся разрешённый IP: несохранённое не пропадёт",
     o_polite: "Закрывать вежливо", o_polite_d: "Разморозить, чтобы программа сохранилась и вышла сама. На эти секунды у неё есть сеть с неразрешённым IP",
     close_now: "Закрыть программы сейчас",
+    o_route: "Маршрут до ИИ-сервисов", o_route_d: "Спрашивать claude.ai, chatgpt.com и api.openai.com, какой адрес они видят. Ловит VPN, который пускает их мимо туннеля",
     o_grace: "Ждать разрешённый IP", o_grace_d: "Потом приложения закрываются", o_close: "Ждать закрытия", o_close_d: "Потом закрыть принудительно",
     o_interval: "Сверять IP раз в", o_interval_d: "Когда всё в порядке", o_agree: "Сервисов должны совпасть", o_agree_d: "Чтобы поверить IP",
     o_menubar: "Рядом со значком", mb_ip: "Страна и IP", mb_country: "Только страна", mb_icon: "Ничего",
@@ -113,6 +114,7 @@ const L = {
     o_keep: "Don't close the apps", o_keep_d: "They wait frozen until an allowed IP is back: nothing unsaved is lost",
     o_polite: "Close politely", o_polite_d: "Un-freeze so the app can save and quit on its own. For those seconds it has network access with a disallowed IP",
     close_now: "Close the apps now",
+    o_route: "Route to AI services", o_route_d: "Ask claude.ai, chatgpt.com and api.openai.com which address they see. Catches a VPN that sends them around the tunnel",
     o_grace: "Wait for an allowed IP", o_grace_d: "Then the apps are closed", o_close: "Wait for apps to quit", o_close_d: "Then force them",
     o_interval: "Check the IP every", o_interval_d: "While all is well", o_agree: "Services must agree", o_agree_d: "To trust an IP",
     o_menubar: "Next to the icon", mb_ip: "Country and IP", mb_country: "Country only", mb_icon: "Nothing",
@@ -377,6 +379,7 @@ function settings() {
     ${toggleSet("freeze_on_network_change", t("o_freeze"), t("o_freeze_d"), s.freeze_on_network_change)}
     ${toggleSet("block_when_offline", t("o_offline"), t("o_offline_d"), s.block_when_offline)}
     ${toggleSet("check_ipv6", t("o_ipv6"), t("o_ipv6_d"), s.check_ipv6)}
+    ${toggleSet("route_check", t("o_route"), t("o_route_d"), s.route_check)}
     ${selSet("dns_check", t("o_dns"), t("o_dns_d"), s.dns_check, [["warn", t("dns_warn")], ["block", t("dns_block")], ["off", t("dns_off")]])}
     ${toggleSet("keep_frozen", t("o_keep"), t("o_keep_d"), s.keep_frozen)}
     ${s.keep_frozen ? "" : numSet("grace", t("o_grace"), t("o_grace_d"), s.grace)}

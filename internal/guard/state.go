@@ -63,6 +63,7 @@ type Snapshot struct {
 	Others          []string // addresses other IP services reported
 	DNS, DNSCountry string
 	DNSLeak         bool
+	RouteLeaks      map[string][]Route // app name -> service addresses that aren't allowed
 	NetID           string
 	Network         string // name of the trusted network we're on, if any
 	Offline         bool
@@ -92,6 +93,9 @@ func (g *Guard) snapshot(now time.Time) Snapshot {
 		s.Network = n.Name
 	}
 	s.DNSLeak = g.cfg.DNSCheck != "off" && s.Network == "" && g.dnsLeak(g.cfg.Allow)
+	if g.cfg.RouteCheck && s.Network == "" {
+		s.RouteLeaks = g.routeLeaks()
+	}
 	if g.paused(now) {
 		s.PausedUntil = g.pausedUntil
 	}

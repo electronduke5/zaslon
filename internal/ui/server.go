@@ -268,7 +268,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		"graceLeft": int(snap.GraceLeft.Seconds()), "paused": snap.Paused(), "pausedUntil": pausedUntil,
 		"ip": snap.IP, "country": countryOf(snap.Country), "ip6": snap.IP6, "country6": countryOf(snap.Country6),
 		"others": snap.Others, "offline": snap.Offline, "allowedNow": snap.AllowedNow,
-		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak,
+		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks),
 		"netId": snap.NetID, "network": snap.Network, "trusted": trusted,
 		"apps": apps, "allow": ruleOf(cfg.Allow),
 		"settings": map[string]any{
@@ -276,7 +276,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 			"check_interval": int(cfg.CheckInterval.D().Seconds()), "min_agree": cfg.MinAgree,
 			"freeze_on_network_change": cfg.FreezeOnNetworkChange, "block_when_offline": cfg.BlockWhenOffline,
 			"check_ipv6": cfg.CheckIPv6, "dns_check": cfg.DNSCheck, "notifications": cfg.Notifications,
-			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely,
+			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely, "route_check": cfg.RouteCheck,
 			"menubar": cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
 		},
 		"autostart":  app.AutostartEnabled(),
@@ -352,8 +352,25 @@ func (s *Server) leaks() map[string]any {
 	return map[string]any{"running": s.leakRunning, "report": s.leakReport}
 }
 
+// routeLeaksJSON: app name -> countries the services saw (addresses stay out of the UI).
+func routeLeaksJSON(m map[string][]guard.Route) map[string][]string {
+	out := map[string][]string{}
+	for app, rs := range m {
+		for _, r := range rs {
+			cc := r.Country
+			if cc == "" {
+				cc = "?"
+			}
+			if !slices.Contains(out[app], cc) {
+				out[app] = append(out[app], cc)
+			}
+		}
+	}
+	return out
+}
+
 func reasonKey(r guard.Reason) string {
-	return [...]string{"", "net", "ip", "offline", "v6", "unconf", "dns", "net"}[r]
+	return [...]string{"", "net", "ip", "offline", "v6", "unconf", "dns", "net", "route"}[r]
 }
 
 func eventKind(k guard.EventKind) string {
@@ -620,7 +637,7 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 		for k, dst := range map[string]*bool{
 			"freeze_on_network_change": &c.FreezeOnNetworkChange, "block_when_offline": &c.BlockWhenOffline,
 			"check_ipv6": &c.CheckIPv6, "notifications": &c.Notifications, "update_check": &c.UpdateCheck,
-			"keep_frozen": &c.KeepFrozen, "close_politely": &c.ClosePolitely,
+			"keep_frozen": &c.KeepFrozen, "close_politely": &c.ClosePolitely, "route_check": &c.RouteCheck,
 		} {
 			if v, ok := m[k].(bool); ok {
 				*dst = v

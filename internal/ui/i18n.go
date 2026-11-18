@@ -111,6 +111,9 @@ var msgs = map[string]map[string]string{
 		"reason.net":        "сеть изменилась",
 		"reason.sleep":      "компьютер спал",
 		"frozen.keep":       "%s: заморожено, жду разрешённый IP",
+		"reason.route":      "сервис ИИ видит адрес мимо VPN",
+		"frozen.route":      "Сервис ИИ видит адрес мимо VPN: заморожено, закрою через %s",
+		"blocked.route":     "Сервис ИИ видит адрес мимо VPN: заблокировано",
 		"sleeping":          "Проверяю IP после сна…",
 		"cfg.error.t":       "Ошибка в настройках",
 		"cfg.error.b":       "%v. Работаю со старыми настройками.",
@@ -241,6 +244,9 @@ var msgs = map[string]map[string]string{
 		"reason.net":        "network changed",
 		"reason.sleep":      "the computer slept",
 		"frozen.keep":       "%s: frozen, waiting for an allowed IP",
+		"reason.route":      "the AI service sees an address outside the VPN",
+		"frozen.route":      "The AI service sees an address outside the VPN: frozen, closing in %s",
+		"blocked.route":     "The AI service sees an address outside the VPN: blocked",
 		"sleeping":          "Checking the IP after sleep…",
 		"cfg.error.t":       "Settings error",
 		"cfg.error.b":       "%v. Keeping the previous settings.",
@@ -382,6 +388,8 @@ func StatusLine(s guard.Snapshot) string {
 			return T("frozen.unconf", Dur(s.GraceLeft))
 		case guard.DNSLeak:
 			return T("frozen.dns", Dur(s.GraceLeft))
+		case guard.RouteLeak:
+			return T("frozen.route", Dur(s.GraceLeft))
 		}
 		return T("frozen.ip", Dur(s.GraceLeft))
 	case guard.Blocked:
@@ -394,6 +402,8 @@ func StatusLine(s guard.Snapshot) string {
 			return T("blocked.unconf")
 		case guard.DNSLeak:
 			return T("blocked.dns")
+		case guard.RouteLeak:
+			return T("blocked.route")
 		}
 		return T("blocked.ip")
 	}
@@ -408,6 +418,8 @@ func reasonText(r guard.Reason) string {
 		return T("reason.net")
 	case guard.Sleeping:
 		return T("reason.sleep")
+	case guard.RouteLeak:
+		return T("reason.route")
 	case guard.IPv6Leak:
 		return T("reason.v6")
 	case guard.Unconfirmed:

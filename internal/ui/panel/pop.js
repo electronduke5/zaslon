@@ -17,7 +17,7 @@ const L = {
     trusted: "Доверенная сеть", close_in: "закрою через", sec: "сек", s: "с",
     protect: "Защищаю", frozen_l: "На паузе", none: "Защищаемые приложения не запущены", none_set: "Приложения не выбраны.", choose: "Выбрать",
     running: "работает", frozen: "пауза", blocked: "закрыто",
-    close_now: "Закрыть программы сейчас",
+    close_now: "Закрыть программы сейчас", route_leak: "Мимо VPN",
     pause: "Пауза", check: "Проверить IP", trust: "Эта сеть\nдоверенная", trusted_a: "Сеть\nдоверенная", panel: "Панель",
     p15: "15 мин", p60: "1 час", pF: "До перезапуска", unpause: "Включить защиту",
     allow_ip: "Разрешить этот IP", allow_country: "Разрешить всю страну", pause15: "Пауза защиты на 15 мин",
@@ -39,7 +39,7 @@ const L = {
     trusted: "Trusted network", close_in: "closing in", sec: "sec", s: "s",
     protect: "Protecting", frozen_l: "Paused", none: "No protected apps are running", none_set: "No apps selected.", choose: "Choose",
     running: "running", frozen: "paused", blocked: "closed",
-    close_now: "Close the apps now",
+    close_now: "Close the apps now", route_leak: "Outside the VPN",
     pause: "Pause", check: "Check IP", trust: "Trust this\nnetwork", trusted_a: "Trusted\nnetwork", panel: "Panel",
     p15: "15 min", p60: "1 hour", pF: "Until restart", unpause: "Turn protection on",
     allow_ip: "Allow this IP", allow_country: "Allow the whole country", pause15: "Pause protection for 15 min",
@@ -170,6 +170,8 @@ function hero() {
   }
   if (S.dns && S.settings.dns_check !== "off") tags.push(S.dnsLeak ? `<span class="tag warn">${t("dns_leak")}</span>` : `<span class="tag good">${t("dns_ok")}</span>`);
   if (S.others && S.others.length) tags.push(`<span class="tag warn">${t("others")}</span>`);
+  const leaks = Object.keys(S.routeLeaks || {});
+  if (leaks.length) tags.push(`<span class="tag warn">${t("route_leak")}: ${leaks.map(esc).join(", ")}</span>`);
   const cls = S.paused ? "paused" : st;
   return `<div class="hero ${cls}">${ring}
     <div class="st"><span class="dot"></span>${title}</div>

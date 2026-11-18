@@ -30,6 +30,61 @@ type Runner struct {
 	cfgMod        time.Time
 	OnConfigError func(error)
 	hold          *crashHold // apps the supervisor froze after a crash, until the IP is checked
+
+	routeMu  sync.Mutex
+	routes   map[string][]guard.Route
+	routeAt  time.Time
+	routeFP  string
+}
+
+// routeEvery: asking the services is heavier than an IP check, so it runs less
+// often, and right away after a network change.
+const routeEvery = 15 * time.Second
+
+// checkRoutes asks the services of the protected apps which address they see,
+// reusing the last answers between rounds.
+func (r *Runner) checkRoutes(c *config.Config) map[string][]guard.Route {
+	if !c.RouteCheck {
+		return nil
+	}
+	var apps []string
+	seen := map[string]bool{}
+	var domains []string
+	for _, id := range c.Apps {
+		if ds := netwatch.ServiceDomains(id); len(ds) > 0 {
+			apps = append(apps, id)
+			for _, d := range ds {
+				if !seen[d] {
+					seen[d] = true
+					domains = append(domains, d)
+				}
+			}
+		}
+	}
+	if len(domains) == 0 {
+		return nil
+	}
+	fp := netwatch.Fingerprint()
+	r.routeMu.Lock()
+	fresh := fp == r.routeFP && time.Since(r.routeAt) < routeEvery
+	cached := r.routes
+	r.routeMu.Unlock()
+	if fresh {
+		return cached
+	}
+	seenBy := netwatch.Routes(r.ctx, domains, httpTimeout)
+	out := map[string][]guard.Route{}
+	for _, id := range apps {
+		for _, d := range netwatch.ServiceDomains(id) {
+			if rt, ok := seenBy[d]; ok {
+				out[id] = append(out[id], guard.Route{IP: rt.IP, Country: rt.Country})
+			}
+		}
+	}
+	r.routeMu.Lock()
+	r.routes, r.routeAt, r.routeFP = out, time.Now(), fp
+	r.routeMu.Unlock()
+	return out
 }
 
 func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
@@ -70,6 +125,11 @@ func (r *Runner) probe(c *config.Config) {
 				v6, err6 = netwatch.PublicIP(r.ctx, c.IPv6Services, httpTimeout, true, 1)
 			}()
 		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			res.Routes = r.checkRoutes(c)
+		}()
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
