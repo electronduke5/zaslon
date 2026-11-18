@@ -41,7 +41,10 @@ const L = {
     split: "Раздельная маршрутизация", split_d: "сервисы проверки IP видят разные адреса, но claude.ai, chatgpt.com и другие видят VPN, и программы проверяются по ним",
     others: "Другие сервисы видят", running: "запущено", not_running: "не запущено", frozen: "заморожено", blocked: "закрыто", ok: "работает",
     own_rules: "Свои правила", shared_rules: "Общие правила", rule_hint: "Где можно работать именно этому приложению. Пусто - значит общие правила со страницы «Разрешено».",
-    remove_rule: "Вернуть общие правила", browsers: "Браузеры", browsers_hint: "Для ИИ в браузере. Браузер замирает целиком, со всеми вкладками, поэтому удобнее открывать ИИ в отдельном браузере и защищать только его.", browsers_safari: " Safari защитить нельзя: его вкладки работают в общих системных процессах macOS.", custom: "Свои приложения", add_custom: "Добавить", custom_name: "Название", custom_match: "Имя файла или часть пути, через запятую",
+    remove_rule: "Вернуть общие правила", browsers: "Браузеры", browsers_hint: "Для ИИ в браузере. Браузер замирает целиком, со всеми вкладками, поэтому удобнее открывать ИИ в отдельном браузере и защищать только его.", browsers_safari: " Safari защитить нельзя: его вкладки работают в общих системных процессах macOS.", cat_ai: "ИИ", cat_work: "Работа", cat_freelance: "Фриланс", cat_crypto: "Криптобиржи и трейдинг", cat_media: "Музыка, видео и игры", cat_chat: "Общение",
+    cat_all: "Защищать все", cat_none: "Снять все", cat_sites: "Сайты в расширении",
+    cat_hint: "Эти сервисы блокируют аккаунты за IP из неподходящей страны. «Защищать все» включает все программы группы и её сайты в расширении Zaslon.",
+    custom: "Свои приложения", add_custom: "Добавить", custom_name: "Название", custom_match: "Имя файла или часть пути, через запятую",
     remove: "Удалить", ips: "IP и подсети", countries: "Страны", add: "Добавить", ip_ph: "64.137.54.87 или 64.137.54.0/24",
     country_ph: "Начните вводить страну", no_ips: "Нет разрешённых IP", no_countries: "Нет разрешённых стран",
     current_net: "Текущая сеть", router: "Роутер", net_name: "Название, например «Дом»", no_trusted: "Доверенных сетей пока нет",
@@ -109,7 +112,10 @@ const L = {
     split: "Split routing", split_d: "the IP services see different addresses, but claude.ai, chatgpt.com and others see the VPN, and apps are checked by those",
     others: "Other services see", running: "running", not_running: "not running", frozen: "frozen", blocked: "closed", ok: "running",
     own_rules: "Own rules", shared_rules: "Shared rules", rule_hint: "Where this app may run. Empty means the shared rules from the Allowed page.",
-    remove_rule: "Use shared rules", browsers: "Browsers", browsers_hint: "For AI on the web. A browser freezes whole, with every tab, so it is easier to use a separate browser for AI and protect only that one.", browsers_safari: " Safari can't be protected: its tabs run in shared macOS system processes.", custom: "Your apps", add_custom: "Add", custom_name: "Name", custom_match: "File name or part of the path, comma-separated",
+    remove_rule: "Use shared rules", browsers: "Browsers", browsers_hint: "For AI on the web. A browser freezes whole, with every tab, so it is easier to use a separate browser for AI and protect only that one.", browsers_safari: " Safari can't be protected: its tabs run in shared macOS system processes.", cat_ai: "AI", cat_work: "Work", cat_freelance: "Freelance", cat_crypto: "Crypto and trading", cat_media: "Music, video and games", cat_chat: "Chat",
+    cat_all: "Protect all", cat_none: "Remove all", cat_sites: "Sites in the extension",
+    cat_hint: "These services lock accounts seen from a disallowed country. \"Protect all\" turns on all of the group's apps and its sites in the Zaslon extension.",
+    custom: "Your apps", add_custom: "Add", custom_name: "Name", custom_match: "File name or part of the path, comma-separated",
     remove: "Remove", ips: "IPs and subnets", countries: "Countries", add: "Add", ip_ph: "64.137.54.87 or 64.137.54.0/24",
     country_ph: "Start typing a country", no_ips: "No allowed IPs", no_countries: "No allowed countries",
     current_net: "Current network", router: "Router", net_name: "Name, e.g. \"Home\"", no_trusted: "No trusted networks yet",
@@ -300,10 +306,22 @@ function appRow(a) {
 
 function apps() {
   const byState = (a, b) => (b.enabled - a.enabled) || a.name.localeCompare(b.name);
-  const pre = S.apps.filter((a) => !a.custom && !a.browser).sort(byState);
   const web = S.apps.filter((a) => a.browser).sort(byState);
   const cus = S.apps.filter((a) => a.custom);
-  return `<div class="card list">${pre.map(appRow).join("")}</div>
+  const cats = (S.cats || []).map((c) => {
+    c.sites = c.sites || [];
+    const list = S.apps.filter((a) => a.cat === c.id).sort(byState);
+    if (!list.length) return "";
+    const all = list.every((a) => a.enabled) && (!c.sites.length || c.sitesOn);
+    const btn = `<button class="btn small" data-op="${all ? "group_off" : "group_on"}" data-value="${esc(c.id)}">${t(all ? "cat_none" : "cat_all")}</button>`;
+    const sites = c.sites.length ? `
+      <div class="card list"><div class="item"><div><div class="name">${t("cat_sites")}</div><div class="meta">${c.sites.map(esc).join(", ")}</div></div>
+      <div class="end"><label class="switch"><input type="checkbox" data-sites="${esc(c.id)}" ${c.sitesOn ? "checked" : ""}><span></span></label></div></div></div>` : "";
+    const hint = c.id === "work" ? `<p class="hint cathint">${t("cat_hint")}</p>` : "";
+    return `${hint}<div class="cathead"><h2>${t("cat_" + c.id)}</h2>${c.id === "ai" ? "" : btn}</div>${sites}
+    <div class="card list">${list.map(appRow).join("")}</div>`;
+  }).join("");
+  return `${cats}
   <h2>${t("browsers")}</h2>
   <p class="hint">${t("browsers_hint")}${S.goos === "darwin" ? t("browsers_safari") : ""}</p>
   <div class="card list">${web.map(appRow).join("")}</div>
@@ -608,6 +626,7 @@ document.addEventListener("change", async (e) => {
   const el = e.target;
   if (el.id === "pauseSel" && el.value !== "") return api("pause", { minutes: +el.value });
   if (el.dataset.toggle) return api("toggle_app", { app: el.dataset.toggle });
+  if (el.dataset.sites) return api("group_sites", { value: el.dataset.sites });
   if (el.id === "autostart") return api("autostart", { value: el.checked ? "on" : "off" });
   const set = (k, v) => api("settings", { settings: { [k]: v } }).then((ok) => ok && toast(t("saved")));
   if (el.dataset.set) return set(el.dataset.set, el.checked);

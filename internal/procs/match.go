@@ -4,6 +4,7 @@ package procs
 import (
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 
@@ -38,7 +39,8 @@ type Rule struct {
 
 type Preset struct {
 	ID, Name string
-	Browser  bool // frozen whole, with every tab; listed separately
+	Cat      string // category ID (see Categories); "" for browsers
+	Browser  bool   // frozen whole, with every tab; listed separately
 	Darwin   Rule
 	Windows  Rule
 	Linux    Rule
@@ -55,64 +57,130 @@ func (p Preset) Rule() Rule {
 	}
 }
 
+// Category is a set of presets by task. Sites are what the browser extension
+// pauses for it when the category's sites are on (AI sites are built into the
+// extension itself).
+type Category struct {
+	ID    string
+	Sites []string
+}
+
+// Categories in the order the panel shows them. Services in the non-AI ones
+// are known to lock accounts seen from a disallowed country.
+var Categories = []Category{
+	{ID: "ai"},
+	{ID: "work", Sites: []string{"figma.com", "notion.so", "notion.com", "slack.com", "miro.com", "linear.app", "zoom.us"}},
+	{ID: "freelance", Sites: []string{"upwork.com", "fiverr.com", "freelancer.com", "toptal.com", "contra.com"}},
+	{ID: "crypto", Sites: []string{"binance.com", "bybit.com", "okx.com", "tradingview.com", "coinbase.com", "kraken.com", "kucoin.com"}},
+	{ID: "media", Sites: []string{"netflix.com", "spotify.com", "disneyplus.com", "max.com", "primevideo.com", "store.steampowered.com", "steamcommunity.com"}},
+	{ID: "chat", Sites: []string{"discord.com", "web.whatsapp.com"}},
+}
+
+// CategorySites lists the sites of the given categories, without repeats.
+func CategorySites(ids []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, c := range Categories {
+		if !slices.Contains(ids, c.ID) {
+			continue
+		}
+		for _, s := range c.Sites {
+			if !seen[s] {
+				seen[s] = true
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
 // Presets are the apps people most often keep behind a VPN.
 var Presets = []Preset{
-	{ID: "claude", Name: "Claude",
+	{ID: "claude", Name: "Claude", Cat: "ai",
 		Darwin:  Rule{Paths: []string{"/Claude.app/"}, Names: []string{"claude"}, Args: []string{"@anthropic-ai/claude-code"}},
 		Windows: Rule{Names: []string{"claude"}, Paths: []string{`\AnthropicClaude\`}},
 		Linux:   Rule{Names: []string{"claude"}, Args: []string{"@anthropic-ai/claude-code"}}},
-	{ID: "chatgpt", Name: "ChatGPT",
+	{ID: "chatgpt", Name: "ChatGPT", Cat: "ai",
 		Darwin:  Rule{Bundles: []string{"com.openai.chat"}, Paths: []string{"/ChatGPT.app/"}},
 		Windows: Rule{Names: []string{"ChatGPT"}},
 		Linux:   Rule{Names: []string{"chatgpt"}}},
-	{ID: "codex", Name: "Codex",
+	{ID: "codex", Name: "Codex", Cat: "ai",
 		Darwin:  Rule{Bundles: []string{"com.openai.codex"}, Paths: []string{"/Codex.app/"}, Names: []string{"codex"}, Args: []string{"@openai/codex"}},
 		Windows: Rule{Names: []string{"codex"}},
 		Linux:   Rule{Names: []string{"codex"}, Args: []string{"@openai/codex"}}},
-	{ID: "cursor", Name: "Cursor",
+	{ID: "cursor", Name: "Cursor", Cat: "ai",
 		Darwin:  Rule{Paths: []string{"/Cursor.app/"}},
 		Windows: Rule{Names: []string{"Cursor"}},
 		Linux:   Rule{Names: []string{"cursor"}}},
-	{ID: "vscode", Name: "Visual Studio Code",
+	{ID: "vscode", Name: "Visual Studio Code", Cat: "ai",
 		Darwin:  Rule{Bundles: []string{"com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"}, Paths: []string{"/Visual Studio Code.app/"}},
 		Windows: Rule{Names: []string{"Code", "Code - Insiders"}},
 		Linux:   Rule{Names: []string{"code", "code-insiders"}, Paths: []string{"/usr/share/code/"}}},
-	{ID: "windsurf", Name: "Windsurf",
+	{ID: "windsurf", Name: "Windsurf", Cat: "ai",
 		Darwin:  Rule{Paths: []string{"/Windsurf.app/"}},
 		Windows: Rule{Names: []string{"Windsurf"}},
 		Linux:   Rule{Names: []string{"windsurf"}}},
-	{ID: "copilot", Name: "GitHub Copilot",
+	{ID: "copilot", Name: "GitHub Copilot", Cat: "ai",
 		Darwin:  Rule{Names: []string{"copilot"}, Args: []string{"@github/copilot"}},
 		Windows: Rule{Names: []string{"copilot"}},
 		Linux:   Rule{Names: []string{"copilot"}, Args: []string{"@github/copilot"}}},
-	{ID: "gemini", Name: "Gemini CLI",
+	{ID: "gemini", Name: "Gemini CLI", Cat: "ai",
 		Darwin:  Rule{Names: []string{"gemini"}, Args: []string{"@google/gemini-cli"}},
 		Windows: Rule{Names: []string{"gemini"}},
 		Linux:   Rule{Names: []string{"gemini"}, Args: []string{"@google/gemini-cli"}}},
-	{ID: "perplexity", Name: "Perplexity",
+	{ID: "perplexity", Name: "Perplexity", Cat: "ai",
 		Darwin:  Rule{Paths: []string{"/Perplexity.app/"}},
 		Windows: Rule{Names: []string{"Perplexity"}},
 		Linux:   Rule{Names: []string{"perplexity"}}},
-	{ID: "telegram", Name: "Telegram",
+	{ID: "telegram", Name: "Telegram", Cat: "chat",
 		Darwin:  Rule{Paths: []string{"/Telegram.app/", "/Telegram Desktop.app/"}},
 		Windows: Rule{Names: []string{"Telegram"}},
 		Linux:   Rule{Names: []string{"telegram-desktop", "Telegram"}}},
-	{ID: "discord", Name: "Discord",
+	{ID: "discord", Name: "Discord", Cat: "chat",
 		Darwin:  Rule{Paths: []string{"/Discord.app/"}},
 		Windows: Rule{Names: []string{"Discord"}},
 		Linux:   Rule{Names: []string{"Discord", "discord"}}},
-	{ID: "slack", Name: "Slack",
+	{ID: "slack", Name: "Slack", Cat: "work",
 		Darwin:  Rule{Paths: []string{"/Slack.app/"}},
 		Windows: Rule{Names: []string{"slack"}},
 		Linux:   Rule{Names: []string{"slack"}}},
-	{ID: "steam", Name: "Steam",
+	{ID: "steam", Name: "Steam", Cat: "media",
 		Darwin:  Rule{Bundles: []string{"com.valvesoftware.steam"}, Paths: []string{"/Steam.app/"}},
 		Windows: Rule{Names: []string{"steam", "steamwebhelper"}},
 		Linux:   Rule{Names: []string{"steam", "steamwebhelper"}}},
-	{ID: "zoom", Name: "Zoom",
+	{ID: "zoom", Name: "Zoom", Cat: "work",
 		Darwin:  Rule{Paths: []string{"/zoom.us.app/"}},
 		Windows: Rule{Names: []string{"Zoom"}},
 		Linux:   Rule{Names: []string{"zoom"}}},
+
+	{ID: "whatsapp", Name: "WhatsApp", Cat: "chat",
+		Darwin:  Rule{Paths: []string{"/WhatsApp.app/"}},
+		Windows: Rule{Names: []string{"WhatsApp"}},
+		Linux:   Rule{Names: []string{"whatsapp"}}},
+	{ID: "figma", Name: "Figma", Cat: "work",
+		Darwin:  Rule{Paths: []string{"/Figma.app/"}},
+		Windows: Rule{Names: []string{"Figma", "figma_agent"}},
+		Linux:   Rule{Names: []string{"figma-linux"}}},
+	{ID: "notion", Name: "Notion", Cat: "work",
+		Darwin:  Rule{Paths: []string{"/Notion.app/"}},
+		Windows: Rule{Names: []string{"Notion"}},
+		Linux:   Rule{Names: []string{"notion", "notion-app"}}},
+	{ID: "upwork", Name: "Upwork", Cat: "freelance",
+		Darwin:  Rule{Paths: []string{"/Upwork.app/"}},
+		Windows: Rule{Names: []string{"Upwork"}},
+		Linux:   Rule{Names: []string{"upwork"}}},
+	{ID: "binance", Name: "Binance", Cat: "crypto",
+		Darwin:  Rule{Paths: []string{"/Binance.app/"}},
+		Windows: Rule{Names: []string{"Binance"}},
+		Linux:   Rule{Names: []string{"binance"}}},
+	{ID: "tradingview", Name: "TradingView", Cat: "crypto",
+		Darwin:  Rule{Paths: []string{"/TradingView.app/"}},
+		Windows: Rule{Names: []string{"TradingView"}},
+		Linux:   Rule{Names: []string{"tradingview"}}},
+	{ID: "spotify", Name: "Spotify", Cat: "media",
+		Darwin:  Rule{Paths: []string{"/Spotify.app/"}},
+		Windows: Rule{Names: []string{"Spotify"}},
+		Linux:   Rule{Names: []string{"spotify"}}},
 
 	// Browsers, for AI used on the web. Safari isn't here: its tabs run in
 	// WebKit system processes that also serve Mail and other apps.

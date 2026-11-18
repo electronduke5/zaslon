@@ -3,7 +3,7 @@
   "name": "__MSG_name__",
   "description": "__MSG_desc__",
   "default_locale": "ru",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage_url": "https://efimovdev.ru/kordon/?utm_source=kordon&utm_medium=extension",
   "icons": {
     "16": "icons/icon16.png",

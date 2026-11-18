@@ -69,3 +69,9 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   keep their copy; a file that shrank keeps its previous copy too. Local only;
   chats of the Chat tab and of the websites live on the servers and are not
   covered. `zaslon backup` runs it now, `zaslon backup dir` prints the folder.
+- App groups by task: AI, Work (Slack, Zoom, Figma, Notion), Freelance (Upwork),
+  Crypto and trading (Binance, TradingView), Music, video and games (Spotify,
+  Steam), Chat (Telegram, Discord, WhatsApp). "Protect all" turns on a group's
+  apps and its sites in the browser extension (`site_groups`): Upwork, Fiverr,
+  Binance, Bybit, OKX, Figma, Notion, Netflix and others. Extension 1.1 takes
+  those sites from Zaslon and blocks them at the network level.

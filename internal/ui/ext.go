@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ef1m03/kordon/internal/app"
+	"github.com/ef1m03/kordon/internal/procs"
 )
 
 // ExtPort is where the Zaslon browser extension asks whether AI tabs must
@@ -83,5 +84,7 @@ func (s *Server) extState(w http.ResponseWriter, _ *http.Request) {
 		"ip":      snap.IP,
 		"country": countryOf(snap.Country),
 		"ip6":     snap.IP6,
+		// sites: what the app's groups add to the extension's own (AI) list.
+		"sites": procs.CategorySites(snap.Config.SiteGroups),
 	})
 }

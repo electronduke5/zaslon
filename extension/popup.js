@@ -5,7 +5,7 @@ const T = ru ? {
   ok: "IP в порядке - ИИ-сайты работают", pause: "ИИ-сайты на паузе", none: "Zaslon не запущен",
   noneNote: "Без приложения Zaslon 1.3 или новее вкладки не защищены. Запустите или обновите его - efimovdev.ru/kordon.",
   pauseNote: "Вернутся сами, как только VPN снова заработает.",
-  sites: "Что ставить на паузу", extra: "Свои сайты блокируются на уровне сети; открытые вкладки с ними лучше перезагрузить.",
+  sites: "Что ставить на паузу", fromApp: "Ещё из групп, включённых в Zaslon: ", extra: "Свои сайты блокируются на уровне сети; открытые вкладки с ними лучше перезагрузить.",
   rtcAbout: "Браузер может показать сайтам ваш настоящий адрес через WebRTC, даже когда весь остальной трафик идёт через VPN или прокси.",
   check: "Проверить", fixOn: "Закрыть утечку", fixOff: "Вернуть как было", checking: "Проверяю…",
   rtcNone: "WebRTC не выдаёт сайтам ни одного адреса. Утечки нет.",
@@ -16,7 +16,7 @@ const T = ru ? {
   ok: "IP is fine - AI sites work", pause: "AI sites are paused", none: "Zaslon isn't running",
   noneNote: "Without the Zaslon app 1.3 or newer tabs aren't protected. Start or update it - efimovdev.ru/kordon.",
   pauseNote: "They carry on by themselves once the VPN is back.",
-  sites: "What to pause", extra: "Your own sites are blocked at the network level; reload their open tabs.",
+  sites: "What to pause", fromApp: "Also from groups turned on in Zaslon: ", extra: "Your own sites are blocked at the network level; reload their open tabs.",
   rtcAbout: "A browser can show sites your real address through WebRTC even when all other traffic goes through the VPN or a proxy.",
   check: "Check", fixOn: "Close the leak", fixOff: "Undo", checking: "Checking…",
   rtcNone: "WebRTC gives sites no address at all. No leak.",
@@ -53,7 +53,8 @@ async function renderSites() {
     });
     $("sites").appendChild(l);
   }
-  $("extraNote").textContent = extra.length ? T.extra : "";
+  const fromApp = (S && S.ok && Array.isArray(S.sites) ? S.sites : []).filter((d) => !off.includes(d));
+  $("extraNote").textContent = (extra.length ? T.extra + " " : "") + (fromApp.length ? T.fromApp + fromApp.join(", ") : "");
 }
 
 $("addSite").addEventListener("click", async () => {
@@ -118,7 +119,6 @@ $("studio").addEventListener("click", (e) => {
   e.preventDefault();
   chrome.tabs.create({ url: "https://efimovdev.ru/kordon/?utm_source=kordon&utm_medium=extension" });
 });
-renderState();
-renderSites();
+renderState().then(renderSites);
 renderFix();
 setInterval(renderState, 1500);

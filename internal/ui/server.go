@@ -187,6 +187,7 @@ type appJSON struct {
 	Name    string    `json:"name"`
 	Custom  bool      `json:"custom"`
 	Browser bool      `json:"browser"`
+	Cat     string    `json:"cat,omitempty"`
 	Match   []string  `json:"match,omitempty"`
 	Enabled bool      `json:"enabled"`
 	Running bool      `json:"running"`
@@ -218,7 +219,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 	}
 	var apps []appJSON
 	for _, p := range procs.Presets {
-		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name]}
+		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name]}
 		if r, ok := cfg.AppRules[p.ID]; ok {
 			rj := ruleOf(r)
 			a.Rule = &rj
@@ -272,7 +273,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		"timeZone": snap.TimeZone, "tzMismatch": snap.TZMismatch, "tzCountries": snap.TZCountries,
 		"netId": snap.NetID, "network": snap.Network, "trusted": trusted,
 		"profiles": profilesJSON(cfg), "activeProfile": cfg.ActiveProfile,
-		"apps": apps, "allow": ruleOf(cfg.Allow),
+		"apps": apps, "cats": categoriesJSON(cfg), "allow": ruleOf(cfg.Allow),
 		"settings": map[string]any{
 			"grace": int(cfg.Grace.D().Seconds()), "close_timeout": int(cfg.CloseTimeout.D().Seconds()),
 			"check_interval": int(cfg.CheckInterval.D().Seconds()), "min_agree": cfg.MinAgree,
@@ -439,6 +440,18 @@ func (s *Server) apply(a action) error {
 	case "toggle_app":
 		g.ToggleApp(now, a.App)
 		s.first.changed()
+	case "group_on", "group_off":
+		on := a.Op == "group_on"
+		g.Update(now, func(c *config.Config) { setGroup(c, a.Value, on) })
+		s.first.changed()
+	case "group_sites":
+		g.Update(now, func(c *config.Config) {
+			if i := slices.Index(c.SiteGroups, a.Value); i >= 0 {
+				c.SiteGroups = slices.Delete(c.SiteGroups, i, i+1)
+			} else if len(procs.CategorySites([]string{a.Value})) > 0 {
+				c.SiteGroups = append(c.SiteGroups, a.Value)
+			}
+		})
 	case "set_rule":
 		return s.setRule(now, a)
 	case "remove_rule":
@@ -701,4 +714,42 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 		}
 	})
 	return err
+}
+
+// setGroup protects (or stops protecting) every app of a category, together
+// with its sites in the browser extension.
+func setGroup(c *config.Config, cat string, on bool) {
+	for _, p := range procs.Presets {
+		if p.Cat != cat || p.Browser {
+			continue
+		}
+		i := slices.Index(c.Apps, p.ID)
+		switch {
+		case on && i < 0:
+			c.Apps = append(c.Apps, p.ID)
+		case !on && i >= 0:
+			c.Apps = slices.Delete(c.Apps, i, i+1)
+		}
+	}
+	has := slices.Index(c.SiteGroups, cat)
+	switch {
+	case on && has < 0 && len(procs.CategorySites([]string{cat})) > 0:
+		c.SiteGroups = append(c.SiteGroups, cat)
+	case !on && has >= 0:
+		c.SiteGroups = slices.Delete(c.SiteGroups, has, has+1)
+	}
+}
+
+type catJSON struct {
+	ID      string   `json:"id"`
+	Sites   []string `json:"sites"`
+	SitesOn bool     `json:"sitesOn"`
+}
+
+func categoriesJSON(c *config.Config) []catJSON {
+	var out []catJSON
+	for _, k := range procs.Categories {
+		out = append(out, catJSON{ID: k.ID, Sites: append([]string{}, k.Sites...), SitesOn: slices.Contains(c.SiteGroups, k.ID)})
+	}
+	return out
 }

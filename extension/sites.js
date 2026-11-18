@@ -33,7 +33,9 @@ export function clean(s) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) ? s : "";
 }
 
-export async function enabledSites() {
+// appSites: sites of the app groups turned on in Zaslon (work, crypto...).
+export async function enabledSites(appSites = []) {
   const { off = [], extra = [] } = await chrome.storage.local.get(["off", "extra"]);
-  return [...DEFAULT_SITES, ...extra].filter((d) => !off.includes(d));
+  const fromApp = (Array.isArray(appSites) ? appSites : []).map(clean).filter(Boolean);
+  return [...new Set([...DEFAULT_SITES, ...extra, ...fromApp])].filter((d) => !off.includes(d));
 }

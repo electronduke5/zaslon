@@ -14,7 +14,7 @@ var CommentLang = "ru"
 type tpl struct {
 	rules, trusted, dns, profiles string
 	header, apps, appsList, custom, allow, ips, countries, ping,
-	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, backup, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
+	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, backup, sites, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
 }
 
 var templates = map[string]tpl{
@@ -26,7 +26,9 @@ var templates = map[string]tpl{
 		header: "# Zaslon - настройки. Сохраните файл, и Zaslon подхватит изменения сам, перезапуск не нужен.\n" +
 			"# Справка: https://github.com/ef1m03/kordon#настройки",
 		apps: "# Какие приложения защищать. Готовые: claude, chatgpt, codex, cursor, windsurf,\n" +
-			"# copilot, gemini, perplexity, telegram, discord, slack, zoom.\n" +
+			"# vscode, copilot, gemini, perplexity; работа: slack, zoom, figma, notion; фриланс: upwork;\n" +
+			"# криптобиржи: binance, tradingview; музыка, видео, игры: spotify, steam;\n" +
+			"# общение: telegram, discord, whatsapp.\n" +
 			"# Браузеры (замирают целиком, со всеми вкладками): chrome, yandex, edge, brave, firefox.",
 		appsList: "# Список и как их ищет Zaslon - в панели на странице «Приложения».",
 		ping:     "# Счётчик пользователей Zaslon: on - раз в день отправлять номер версии и систему,\n# без IP и без номера установки; off - не отправлять; ask - спросить в окне Zaslon.",
@@ -44,6 +46,7 @@ var templates = map[string]tpl{
 		closeT:     "# Сколько ждать, пока приложение закроется само, прежде чем завершить принудительно.",
 		tzc:        "# Предупреждать, если часовой пояс компьютера не подходит к стране IP (warn или off).\n# Сайты видят пояс браузера: московское время при немецком IP выдаёт VPN.",
 		route:      "# Спрашивать сами ИИ-сервисы (claude.ai, chatgpt.com, api.openai.com...), какой адрес они видят.\n# Ловит VPN, которые пускают эти домены мимо туннеля. Раз в 15 секунд и после смены сети.",
+		sites:      "# Группы, чьи сайты расширение Zaslon тоже ставит на паузу: work, freelance,\n# crypto, media, chat. ИИ-сайты в расширении есть всегда.",
 		backup:     "# Раз в час копировать чаты Claude Code, Codex и Claude desktop (Code, Cowork)\n# в папку chat-backup рядом с этим файлом, сжато. Удалённые чаты там остаются.",
 		keepFrozen: "# Не закрывать программы: держать замороженными, пока не вернётся разрешённый IP.\n# Несохранённое не пропадёт, но и работать они не будут.",
 		polite:     "# Закрывать вежливо: разморозить, чтобы программа сохранилась и вышла сама.\n# На это время у неё есть сеть с неразрешённым IP. По умолчанию закрывается прямо в заморозке.",
@@ -64,7 +67,9 @@ var templates = map[string]tpl{
 		header: "# Zaslon settings. Save the file and Zaslon picks the changes up, no restart needed.\n" +
 			"# Docs: https://github.com/ef1m03/kordon/blob/main/README.en.md#settings",
 		apps: "# Which apps to protect. Built-in: claude, chatgpt, codex, cursor, windsurf,\n" +
-			"# copilot, gemini, perplexity, telegram, discord, slack, zoom.\n" +
+			"# vscode, copilot, gemini, perplexity; work: slack, zoom, figma, notion; freelance: upwork;\n" +
+			"# crypto: binance, tradingview; music, video, games: spotify, steam;\n" +
+			"# chat: telegram, discord, whatsapp.\n" +
 			"# Browsers (frozen whole, with every tab): chrome, yandex, edge, brave, firefox.",
 		appsList: "# See the Apps page of the Zaslon panel for how each one is matched.",
 		ping:     "# Zaslon's user count: on - once a day send the version and the OS, with no IP\n# and no install id; off - don't; ask - ask in the Zaslon window.",
@@ -82,6 +87,7 @@ var templates = map[string]tpl{
 		closeT:     "# How long to wait for an app to quit on its own before force-closing it.",
 		tzc:        "# Warn when the computer's time zone doesn't fit the IP's country (warn or off).\n# Sites see the browser's time zone: Moscow time with a German IP gives the VPN away.",
 		route:      "# Ask the AI services themselves (claude.ai, chatgpt.com, api.openai.com...) which address they see.\n# Catches VPNs that send these domains around the tunnel. Every 15 seconds and after a network change.",
+		sites:      "# Groups whose sites the Zaslon extension pauses too: work, freelance,\n# crypto, media, chat. AI sites are always in the extension.",
 		backup:     "# Copy Claude Code, Codex and Claude desktop (Code, Cowork) chats hourly\n# into the chat-backup folder next to this file, compressed. Deleted chats stay there.",
 		keepFrozen: "# Don't close the apps: keep them frozen until an allowed IP is back.\n# Nothing unsaved is lost, but they don't work either.",
 		polite:     "# Close politely: un-freeze so the app can save and quit on its own.\n# Meanwhile it has network access with a disallowed IP. By default apps are closed while frozen.",
@@ -150,6 +156,7 @@ func Render(c *Config) string {
 	fmt.Fprintf(&b, "%s\n\n", t.header)
 	fmt.Fprintf(&b, "%s\n%s\napps:%s\n\n", t.apps, t.appsList, list(c.Apps))
 	fmt.Fprintf(&b, "%s\ncustom_apps:%s\n\n", t.custom, custom.String())
+	fmt.Fprintf(&b, "%s\nsite_groups:%s\n\n", t.sites, list(c.SiteGroups))
 	fmt.Fprintf(&b, "%s\nallow:\n  %s\n  ips:%s\n  %s\n  countries:%s\n\n",
 		t.allow, t.ips, indentList(c.Allow.IPs), strings.ReplaceAll(t.countries, "\n", "\n  "), indentList(c.Allow.Countries))
 	fmt.Fprintf(&b, "%s\napp_rules:", t.rules)

@@ -40,7 +40,7 @@ export async function state() {
 
 async function apply(s) {
   const pause = !!(s.ok && s.pause);
-  const sites = await enabledSites();
+  const sites = await enabledSites(s.ok ? s.sites : []);
   const key = pause + "|" + sites.join(",");
   if (key !== applied) {
     const addRules = [];

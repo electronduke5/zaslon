@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -57,7 +58,10 @@ type Allow struct {
 type Config struct {
 	Apps       []string    `yaml:"apps"`
 	CustomApps []CustomApp `yaml:"custom_apps"`
-	Allow      Allow       `yaml:"allow"`
+	// SiteGroups: app categories (work, freelance, crypto, media, chat) whose
+	// sites the browser extension pauses too.
+	SiteGroups []string `yaml:"site_groups"`
+	Allow      Allow    `yaml:"allow"`
 	// AppRules gives an app its own allow-list instead of the shared one.
 	// The key is a preset id (cursor) or a custom app's name.
 	AppRules        map[string]Allow `yaml:"app_rules"`
@@ -163,6 +167,13 @@ func (c *Config) normalize() error {
 	for i, a := range c.Apps {
 		c.Apps[i] = strings.ToLower(strings.TrimSpace(a))
 	}
+	var groups []string
+	for _, g := range c.SiteGroups {
+		if g = strings.ToLower(strings.TrimSpace(g)); g != "" && !slices.Contains(groups, g) {
+			groups = append(groups, g)
+		}
+	}
+	c.SiteGroups = groups
 	for _, a := range c.CustomApps {
 		if strings.TrimSpace(a.Name) == "" || len(a.Match) == 0 {
 			return errors.New("custom_apps: у каждого приложения нужны name и match")
@@ -246,6 +257,7 @@ func (c *Config) Clone() *Config {
 	n := *c
 	n.Apps = append([]string(nil), c.Apps...)
 	n.CustomApps = append([]CustomApp(nil), c.CustomApps...)
+	n.SiteGroups = append([]string(nil), c.SiteGroups...)
 	n.Allow.IPs = append([]string(nil), c.Allow.IPs...)
 	n.Allow.Countries = append([]string(nil), c.Allow.Countries...)
 	n.IPServices = append([]string(nil), c.IPServices...)
