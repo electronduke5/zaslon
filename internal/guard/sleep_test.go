@@ -53,6 +53,7 @@ func TestProbeFromBeforeSleepIsIgnored(t *testing.T) {
 
 func TestWakeOnHomeIPKeepsFrozenThenCloses(t *testing.T) {
 	h := okHarness(t)
+	h.g.cfg.KeepFrozen = false
 	h.g.WillSleep(h.now)
 	h.now = h.now.Add(time.Hour)
 	h.g.Woke(h.now)

@@ -109,6 +109,7 @@ func Default() *Config {
 		BlockWhenOffline:      true,
 		Grace:                 Duration(20 * time.Second),
 		CloseTimeout:          Duration(5 * time.Second),
+		KeepFrozen:            true,
 		CheckInterval:         Duration(5 * time.Second),
 		IPServices:            append([]string(nil), DefaultIPServices...),
 		MinAgree:              2,

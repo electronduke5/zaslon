@@ -59,6 +59,10 @@ func TestCountry(t *testing.T) {
 func TestStatusLine(t *testing.T) {
 	Lang = "ru"
 	s := guard.Snapshot{Status: guard.Suspect, Reason: guard.IPNotAllowed, GraceLeft: 17 * time.Second, Config: config.Default()}
+	if got := StatusLine(s); got != "IP не разрешён: заморожено, жду разрешённый IP" {
+		t.Errorf("default (keep_frozen): %q", got)
+	}
+	s.Config.KeepFrozen = false
 	if got := StatusLine(s); got != "IP не разрешён: заморожено, закрою через 17 с" {
 		t.Errorf("%q", got)
 	}

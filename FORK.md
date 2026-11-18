@@ -38,7 +38,8 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
 - A failed IP check is retried once before "offline" (slow DNS).
 - Terminal agents are frozen without their shell noticing (no "suspended",
   no background job, no mouse escape codes in the prompt).
-- Apps are closed while still frozen; `close_politely: true` restores the old
-  SIGTERM + resume. `keep_frozen: true` never closes them. "Close the apps now".
+- By default apps are never closed (`keep_frozen: true`): they wait frozen for an
+  allowed IP. With `keep_frozen: false` they are closed while still frozen;
+  `close_politely: true` restores the old  SIGTERM + resume. "Close the apps now" closes them at once.
 - Route check: claude.ai, api.anthropic.com, chatgpt.com, api.openai.com and
   www.perplexity.ai are asked which address they see (`route_check`).

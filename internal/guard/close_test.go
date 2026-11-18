@@ -3,6 +3,8 @@ package guard
 import (
 	"testing"
 	"time"
+
+	"github.com/ef1m03/kordon/internal/config"
 )
 
 func frozenHarness(t *testing.T) *harness {
@@ -15,6 +17,7 @@ func frozenHarness(t *testing.T) *harness {
 
 func TestClosePolitelyUsesSigterm(t *testing.T) {
 	h := frozenHarness(t)
+	h.g.cfg.KeepFrozen = false
 	h.g.cfg.ClosePolitely = true
 	h.step(21 * time.Second)
 	h.want(Blocked)
@@ -27,9 +30,14 @@ func TestClosePolitelyUsesSigterm(t *testing.T) {
 	}
 }
 
+func TestKeepFrozenIsTheDefault(t *testing.T) {
+	if !config.Default().KeepFrozen {
+		t.Fatal("keep_frozen must be on by default")
+	}
+}
+
 func TestKeepFrozenNeverCloses(t *testing.T) {
-	h := frozenHarness(t)
-	h.g.cfg.KeepFrozen = true
+	h := frozenHarness(t) // default config: keep_frozen
 	h.step(10 * time.Minute)
 	h.want(Suspect)
 	if h.p.killed[claude.PID] || h.p.closed[claude.PID] || !h.p.frozen[claude.PID] {

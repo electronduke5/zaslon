@@ -163,6 +163,7 @@ func TestNetworkBlipWithSameIPIsSilent(t *testing.T) {
 
 func TestGraceRunsOutThenBlockedThenAutoUnblock(t *testing.T) {
 	h := newHarness(t, "64.137.54.87")
+	h.g.cfg.KeepFrozen = false
 	h.step(0)
 	h.probe("64.137.54.87", "NL")
 	h.step(time.Second)
