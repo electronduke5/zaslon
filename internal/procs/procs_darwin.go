@@ -3,7 +3,10 @@ package procs
 import (
 	"bytes"
 	"encoding/binary"
+	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 
@@ -16,11 +19,65 @@ type cached struct {
 }
 
 type osController struct {
-	mu    sync.Mutex
-	cache map[int]cached // pid -> exec path; keyed with start time so a reused pid is re-read
+	mu      sync.Mutex
+	cache   map[int]cached    // pid -> exec path; keyed with start time so a reused pid is re-read
+	bundles map[string]string // app bundle path -> bundle id
 }
 
-func New() Controller { return &osController{cache: map[int]cached{}} }
+func New() Controller { return &osController{cache: map[int]cached{}, bundles: map[string]string{}} }
+
+// appRoot is the outermost "….app" in an executable path: helpers inside
+// Frameworks/ belong to the app that ships them.
+func appRoot(path string) string {
+	i := strings.Index(path, ".app/")
+	if i < 0 {
+		return ""
+	}
+	return path[:i+len(".app")]
+}
+
+// bundleOf reads CFBundleIdentifier from the app's Info.plist, cached per app.
+// Called with c.mu held.
+func (c *osController) bundleOf(path string) string {
+	root := appRoot(path)
+	if root == "" {
+		return ""
+	}
+	if id, ok := c.bundles[root]; ok {
+		return id
+	}
+	id := plistString(filepath.Join(root, "Contents", "Info.plist"), "CFBundleIdentifier")
+	c.bundles[root] = id
+	return id
+}
+
+// plistString finds a string value in an XML or binary plist. Binary plists
+// are converted with plutil, which is always there on macOS.
+func plistString(file, key string) string {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return ""
+	}
+	if bytes.HasPrefix(b, []byte("bplist")) {
+		out, err := exec.Command("/usr/bin/plutil", "-extract", key, "raw", "-o", "-", file).Output()
+		if err != nil {
+			return ""
+		}
+		return strings.TrimSpace(string(out))
+	}
+	k := []byte("<key>" + key + "</key>")
+	i := bytes.Index(b, k)
+	if i < 0 {
+		return ""
+	}
+	rest := b[i+len(k):]
+	j := bytes.Index(rest, []byte("<string>"))
+	e := bytes.Index(rest, []byte("</string>"))
+	if j < 0 || e < j {
+		return ""
+	}
+	return strings.TrimSpace(string(rest[j+len("<string>") : e]))
+}
 
 func (c *osController) List() ([]Proc, error) {
 	kps, err := unix.SysctlKinfoProcSlice("kern.proc.all")
@@ -50,7 +107,7 @@ func (c *osController) List() ([]Proc, error) {
 		if ce.path == "" {
 			name = unix.ByteSliceToString(kp.Proc.P_comm[:])
 		}
-		p := Proc{PID: pid, PPID: int(kp.Eproc.Ppid), Start: start, Name: name, Path: ce.path}
+		p := Proc{PID: pid, PPID: int(kp.Eproc.Ppid), Start: start, Name: name, Path: ce.path, Bundle: c.bundleOf(ce.path)}
 		if isInterpreter(name) {
 			p.Args = ce.args
 		}

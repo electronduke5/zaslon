@@ -55,3 +55,6 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   before a sleep are ignored (they could release the apps unchecked); a new
   check starts at once on a network change; a lost wake event no longer
   leaves protection deaf to every check.
+- macOS apps are told apart by bundle id: the Codex app (com.openai.codex)
+  is Codex even in a folder named ChatGPT.app. New presets: Visual Studio
+  Code (with its terminals and extensions), Steam.

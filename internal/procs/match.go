@@ -18,8 +18,11 @@ type Proc struct {
 	Name  string // executable file name: "Claude", "claude.exe"
 	Path  string // full executable path, may be empty if the OS hides it
 	Args  string // command line, only collected for interpreters (node, python...)
-	App   string // which protected app it belongs to (display name)
-	AppID string // its preset id or lowercased custom name
+	// Bundle is the macOS bundle id of the app the executable lives in (the
+	// outermost .app), "" elsewhere or outside an app.
+	Bundle string
+	App    string // which protected app it belongs to (display name)
+	AppID  string // its preset id or lowercased custom name
 }
 
 // Rule matches processes of one app. See config template for the syntax.
@@ -27,6 +30,10 @@ type Rule struct {
 	Names []string // exact executable name, case-insensitive, ".exe" optional
 	Paths []string // substring of the executable path
 	Args  []string // substring of the command line
+	// Bundles: macOS bundle ids (exact, or a prefix ending in "."). When a rule
+	// has them and the process is inside an app, the bundle decides and Paths
+	// are not consulted: the Codex app may well sit in a folder named ChatGPT.app.
+	Bundles []string
 }
 
 type Preset struct {
@@ -55,17 +62,21 @@ var Presets = []Preset{
 		Windows: Rule{Names: []string{"claude"}, Paths: []string{`\AnthropicClaude\`}},
 		Linux:   Rule{Names: []string{"claude"}, Args: []string{"@anthropic-ai/claude-code"}}},
 	{ID: "chatgpt", Name: "ChatGPT",
-		Darwin:  Rule{Paths: []string{"/ChatGPT.app/"}},
+		Darwin:  Rule{Bundles: []string{"com.openai.chat"}, Paths: []string{"/ChatGPT.app/"}},
 		Windows: Rule{Names: []string{"ChatGPT"}},
 		Linux:   Rule{Names: []string{"chatgpt"}}},
 	{ID: "codex", Name: "Codex",
-		Darwin:  Rule{Paths: []string{"/Codex.app/"}, Names: []string{"codex"}, Args: []string{"@openai/codex"}},
+		Darwin:  Rule{Bundles: []string{"com.openai.codex"}, Paths: []string{"/Codex.app/"}, Names: []string{"codex"}, Args: []string{"@openai/codex"}},
 		Windows: Rule{Names: []string{"codex"}},
 		Linux:   Rule{Names: []string{"codex"}, Args: []string{"@openai/codex"}}},
 	{ID: "cursor", Name: "Cursor",
 		Darwin:  Rule{Paths: []string{"/Cursor.app/"}},
 		Windows: Rule{Names: []string{"Cursor"}},
 		Linux:   Rule{Names: []string{"cursor"}}},
+	{ID: "vscode", Name: "Visual Studio Code",
+		Darwin:  Rule{Bundles: []string{"com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"}, Paths: []string{"/Visual Studio Code.app/"}},
+		Windows: Rule{Names: []string{"Code", "Code - Insiders"}},
+		Linux:   Rule{Names: []string{"code", "code-insiders"}, Paths: []string{"/usr/share/code/"}}},
 	{ID: "windsurf", Name: "Windsurf",
 		Darwin:  Rule{Paths: []string{"/Windsurf.app/"}},
 		Windows: Rule{Names: []string{"Windsurf"}},
@@ -94,6 +105,10 @@ var Presets = []Preset{
 		Darwin:  Rule{Paths: []string{"/Slack.app/"}},
 		Windows: Rule{Names: []string{"slack"}},
 		Linux:   Rule{Names: []string{"slack"}}},
+	{ID: "steam", Name: "Steam",
+		Darwin:  Rule{Bundles: []string{"com.valvesoftware.steam"}, Paths: []string{"/Steam.app/"}},
+		Windows: Rule{Names: []string{"steam", "steamwebhelper"}},
+		Linux:   Rule{Names: []string{"steam", "steamwebhelper"}}},
 	{ID: "zoom", Name: "Zoom",
 		Darwin:  Rule{Paths: []string{"/zoom.us.app/"}},
 		Windows: Rule{Names: []string{"Zoom"}},
@@ -162,9 +177,18 @@ func (r Rule) Match(p Proc) bool {
 			return true
 		}
 	}
+	pathsCount := true
+	if len(r.Bundles) > 0 && p.Bundle != "" {
+		for _, b := range r.Bundles {
+			if strings.EqualFold(p.Bundle, b) || (strings.HasSuffix(b, ".") && strings.HasPrefix(strings.ToLower(p.Bundle), strings.ToLower(b))) {
+				return true
+			}
+		}
+		pathsCount = false
+	}
 	path := strings.ToLower(p.Path)
 	for _, s := range r.Paths {
-		if path != "" && strings.Contains(path, strings.ToLower(s)) {
+		if pathsCount && path != "" && strings.Contains(path, strings.ToLower(s)) {
 			return true
 		}
 	}
