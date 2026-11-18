@@ -18,6 +18,7 @@ const L = {
     protect: "Защищаю", frozen_l: "На паузе", none: "Защищаемые приложения не запущены", none_set: "Приложения не выбраны.", choose: "Выбрать",
     running: "работает", frozen: "пауза", blocked: "закрыто",
     close_now: "Закрыть программы сейчас", route_leak: "Мимо VPN",
+    split: "Раздельная маршрутизация", split_d: "Сервисы проверки IP видят разные адреса, но сами ИИ-сервисы видят VPN: программы проверяются по ним",
     pause: "Пауза", check: "Проверить IP", trust: "Эта сеть\nдоверенная", trusted_a: "Сеть\nдоверенная", panel: "Панель",
     p15: "15 мин", p60: "1 час", pF: "До перезапуска", unpause: "Включить защиту",
     allow_ip: "Разрешить этот IP", allow_country: "Разрешить всю страну", pause15: "Пауза защиты на 15 мин",
@@ -40,6 +41,7 @@ const L = {
     protect: "Protecting", frozen_l: "Paused", none: "No protected apps are running", none_set: "No apps selected.", choose: "Choose",
     running: "running", frozen: "paused", blocked: "closed",
     close_now: "Close the apps now", route_leak: "Outside the VPN",
+    split: "Split routing", split_d: "The IP services see different addresses, but the AI services themselves see the VPN: apps are checked by those",
     pause: "Pause", check: "Check IP", trust: "Trust this\nnetwork", trusted_a: "Trusted\nnetwork", panel: "Panel",
     p15: "15 min", p60: "1 hour", pF: "Until restart", unpause: "Turn protection on",
     allow_ip: "Allow this IP", allow_country: "Allow the whole country", pause15: "Pause protection for 15 min",
@@ -169,7 +171,8 @@ function hero() {
     else tags.push(`<span class="tag ${S.reason === "v6" ? "warn" : ""}">${t("v6")}: ${S.country6 ? esc(S.country6.code) : "?"}</span>`);
   }
   if (S.dns && S.settings.dns_check !== "off") tags.push(S.dnsLeak ? `<span class="tag warn">${t("dns_leak")}</span>` : `<span class="tag good">${t("dns_ok")}</span>`);
-  if (S.others && S.others.length) tags.push(`<span class="tag warn">${t("others")}</span>`);
+  if (S.splitRouting) tags.push(`<span class="tag good" title="${t("split_d")}">${t("split")}</span>`);
+  else if (S.others && S.others.length) tags.push(`<span class="tag warn">${t("others")}</span>`);
   const leaks = Object.keys(S.routeLeaks || {});
   if (leaks.length) tags.push(`<span class="tag warn">${t("route_leak")}: ${leaks.map(esc).join(", ")}</span>`);
   const cls = S.paused ? "paused" : st;

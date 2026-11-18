@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"sync"
 	"time"
 
@@ -31,10 +32,10 @@ type Runner struct {
 	OnConfigError func(error)
 	hold          *crashHold // apps the supervisor froze after a crash, until the IP is checked
 
-	routeMu  sync.Mutex
-	routes   map[string][]guard.Route
-	routeAt  time.Time
-	routeFP  string
+	routeMu sync.Mutex
+	routes  map[string][]guard.Route
+	routeAt time.Time
+	routeFP string
 }
 
 // routeEvery: asking the services is heavier than an IP check, so it runs less
@@ -79,6 +80,13 @@ func (r *Runner) checkRoutes(c *config.Config) map[string][]guard.Route {
 			if rt, ok := seenBy[d]; ok {
 				out[id] = append(out[id], guard.Route{IP: rt.IP, Country: rt.Country})
 			}
+		}
+	}
+	// Claude Code may have its own proxy: check that path too. Both must be
+	// fine, since the Claude app takes the system's way and Claude Code its own.
+	if proxy := netwatch.ClaudeCodeProxy(); proxy != nil && slices.Contains(apps, "claude") {
+		for _, rt := range netwatch.RoutesVia(r.ctx, proxy, netwatch.ServiceDomains("claude"), httpTimeout) {
+			out["claude"] = append(out["claude"], guard.Route{IP: rt.IP, Country: rt.Country, Via: "Claude Code proxy " + proxy.Host})
 		}
 	}
 	r.routeMu.Lock()
@@ -207,7 +215,10 @@ func (r *Runner) Run() {
 		}
 	}()
 	if power.Watch(
-		func() { r.G.WillSleep(time.Now()); Logf("компьютер засыпает: программы на паузе до проверки IP") },
+		func() {
+			r.G.WillSleep(time.Now())
+			Logf("компьютер засыпает: программы на паузе до проверки IP")
+		},
 		func() { r.G.Woke(time.Now()); Logf("компьютер проснулся: проверяю IP") },
 	) {
 		Logf("слежу за сном компьютера")

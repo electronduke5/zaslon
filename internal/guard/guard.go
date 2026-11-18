@@ -55,8 +55,9 @@ const (
 	RouteLeak           // the app's own service sees an address that isn't allowed
 )
 
-// Route is what an AI service's server sees: address and country.
-type Route struct{ IP, Country string }
+// Route is what an AI service's server sees: address and country, and the
+// path the check took ("" the system's, else e.g. "Claude Code proxy").
+type Route struct{ IP, Country, Via string }
 
 // Quiet: a routine hold that isn't worth a notification.
 func (r Reason) Quiet() bool { return r == NetChanged || r == Sleeping }
@@ -147,8 +148,8 @@ type Guard struct {
 	recovered    bool
 	lastStep     time.Time
 	dnsWarned    string
-	asleep       bool      // between WillSleep and the wake
-	failedOnce   bool      // the last check failed while we were online: one more try before "offline"
+	asleep       bool // between WillSleep and the wake
+	failedOnce   bool // the last check failed while we were online: one more try before "offline"
 	routes       map[string][]Route
 	wokeAt       time.Time // probes started before this don't count
 
@@ -494,6 +495,20 @@ func (g *Guard) verdict(gr *group) Reason {
 		return NoReason
 	}
 	a := g.allowFor(gr)
+	if g.cfg.RouteCheck {
+		switch g.routeVerdict(gr, a) {
+		case routeBad:
+			return RouteLeak
+		case routeGood:
+			// Split routing: the IP services may go another way (direct, or
+			// another outbound) than the apps' own services. What those
+			// servers see is what matters for these apps.
+			if g.cfg.DNSCheck == "block" && g.dnsLeak(a) {
+				return DNSLeak
+			}
+			return NoReason
+		}
+	}
 	if !a.Matches(g.ip, g.country) {
 		return IPNotAllowed
 	}
@@ -506,16 +521,59 @@ func (g *Guard) verdict(gr *group) Reason {
 	if g.cfg.DNSCheck == "block" && g.dnsLeak(a) {
 		return DNSLeak
 	}
-	if g.cfg.RouteCheck {
-		for _, t := range gr.tgts {
-			for _, rt := range g.routes[t.ID] {
-				if !a.Matches(rt.IP, rt.Country) {
-					return RouteLeak
-				}
+	return NoReason
+}
+
+type routeResult int
+
+const (
+	routeUnknown routeResult = iota // some running app has no route answers: the IP services decide
+	routeGood                       // every running app's services see an allowed address
+	routeBad                        // some running app's service sees an address that isn't allowed
+)
+
+// routeVerdict looks only at apps that are running: they are what gets frozen.
+func (g *Guard) routeVerdict(gr *group, a config.Allow) routeResult {
+	seen := map[string]bool{}
+	known := true
+	any := false
+	for _, p := range gr.running {
+		if seen[p.AppID] {
+			continue
+		}
+		seen[p.AppID] = true
+		rs := g.routes[p.AppID]
+		if len(rs) == 0 {
+			known = false
+			continue
+		}
+		any = true
+		for _, rt := range rs {
+			if !a.Matches(rt.IP, rt.Country) {
+				return routeBad
 			}
 		}
 	}
-	return NoReason
+	if any && known {
+		return routeGood
+	}
+	return routeUnknown
+}
+
+// SplitRouting: the IP services disagree, but the apps' own services agree on
+// an allowed address. The VPN sends some sites another way; not a leak.
+func (g *Guard) splitRouting() bool {
+	if len(g.others) == 0 && g.cfg.Allow.Matches(g.ip, g.country) {
+		return false
+	}
+	for _, rs := range g.routes {
+		for _, rt := range rs {
+			if g.cfg.Allow.Matches(rt.IP, rt.Country) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // routeLeaks lists, per app name, the service addresses that aren't allowed for its group.

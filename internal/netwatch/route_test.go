@@ -1,6 +1,8 @@
 package netwatch
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -16,5 +18,19 @@ func TestParseTrace(t *testing.T) {
 	}
 	if _, ok := parseTrace(strings.NewReader("<html>blocked</html>")); ok {
 		t.Fatal("parsed a page that isn't a trace")
+	}
+}
+
+func TestClaudeCodeProxy(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	if ClaudeCodeProxy() != nil {
+		t.Fatal("proxy without settings.json")
+	}
+	_ = os.MkdirAll(filepath.Join(home, ".claude"), 0o755)
+	_ = os.WriteFile(filepath.Join(home, ".claude", "settings.json"), []byte(`{"env":{"HTTPS_PROXY":"127.0.0.1:7890"}}`), 0o644)
+	u := ClaudeCodeProxy()
+	if u == nil || u.String() != "http://127.0.0.1:7890" {
+		t.Fatalf("got %v", u)
 	}
 }

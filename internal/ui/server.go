@@ -268,7 +268,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		"graceLeft": int(snap.GraceLeft.Seconds()), "paused": snap.Paused(), "pausedUntil": pausedUntil,
 		"ip": snap.IP, "country": countryOf(snap.Country), "ip6": snap.IP6, "country6": countryOf(snap.Country6),
 		"others": snap.Others, "offline": snap.Offline, "allowedNow": snap.AllowedNow,
-		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks),
+		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks), "splitRouting": snap.SplitRouting,
 		"netId": snap.NetID, "network": snap.Network, "trusted": trusted,
 		"apps": apps, "allow": ruleOf(cfg.Allow),
 		"settings": map[string]any{

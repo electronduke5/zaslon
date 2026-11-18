@@ -71,14 +71,14 @@ type Config struct {
 	KeepFrozen bool `yaml:"keep_frozen"`
 	// ClosePolitely un-freezes apps so they can quit on their own (and save), at
 	// the cost of a moment with network access; by default they are closed frozen.
-	ClosePolitely bool `yaml:"close_politely"`
-	CheckInterval         Duration `yaml:"check_interval"`
+	ClosePolitely bool     `yaml:"close_politely"`
+	CheckInterval Duration `yaml:"check_interval"`
 
-	IPServices    []string `yaml:"ip_services"`
-	MinAgree      int      `yaml:"min_agree"`
-	CheckIPv6     bool     `yaml:"check_ipv6"`
+	IPServices []string `yaml:"ip_services"`
+	MinAgree   int      `yaml:"min_agree"`
+	CheckIPv6  bool     `yaml:"check_ipv6"`
 	// RouteCheck asks the AI services themselves which address they see.
-	RouteCheck bool `yaml:"route_check"`
+	RouteCheck    bool     `yaml:"route_check"`
 	DNSCheck      string   `yaml:"dns_check"`
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`

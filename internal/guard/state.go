@@ -64,6 +64,7 @@ type Snapshot struct {
 	DNS, DNSCountry string
 	DNSLeak         bool
 	RouteLeaks      map[string][]Route // app name -> service addresses that aren't allowed
+	SplitRouting    bool               // IP services disagree, the apps' own services see the VPN
 	NetID           string
 	Network         string // name of the trusted network we're on, if any
 	Offline         bool
@@ -95,6 +96,7 @@ func (g *Guard) snapshot(now time.Time) Snapshot {
 	s.DNSLeak = g.cfg.DNSCheck != "off" && s.Network == "" && g.dnsLeak(g.cfg.Allow)
 	if g.cfg.RouteCheck && s.Network == "" {
 		s.RouteLeaks = g.routeLeaks()
+		s.SplitRouting = g.splitRouting()
 	}
 	if g.paused(now) {
 		s.PausedUntil = g.pausedUntil

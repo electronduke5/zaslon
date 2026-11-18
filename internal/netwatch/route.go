@@ -3,9 +3,13 @@ package netwatch
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -36,23 +40,7 @@ func ServiceDomains(appID string) []string { return serviceDomains[appID] }
 // Routes asks each domain what address it sees. A domain that didn't answer is
 // left out: a service being down is not a leak.
 func Routes(ctx context.Context, domains []string, timeout time.Duration) map[string]Route {
-	out := map[string]Route{}
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	c := HTTPClient(timeout)
-	for _, d := range domains {
-		wg.Add(1)
-		go func(d string) {
-			defer wg.Done()
-			if r, ok := trace(ctx, c, d, timeout); ok {
-				mu.Lock()
-				out[d] = r
-				mu.Unlock()
-			}
-		}(d)
-	}
-	wg.Wait()
-	return out
+	return RoutesVia(ctx, SystemProxy(), domains, timeout)
 }
 
 func trace(ctx context.Context, c *http.Client, domain string, timeout time.Duration) (Route, bool) {
@@ -93,4 +81,56 @@ func parseTrace(r io.Reader) (Route, bool) {
 		}
 	}
 	return rt, rt.IP != ""
+}
+
+// ClaudeCodeProxy is the proxy Claude Code is told to use in
+// ~/.claude/settings.json ("env": {"HTTPS_PROXY": ...}), or nil. Claude Code
+// takes that path whatever the system says, so its route is checked through it.
+func ClaudeCodeProxy() *url.URL {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(home, ".claude", "settings.json"))
+	if err != nil {
+		return nil
+	}
+	var s struct {
+		Env map[string]string `json:"env"`
+	}
+	if json.Unmarshal(b, &s) != nil {
+		return nil
+	}
+	for _, k := range []string{"HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "HTTP_PROXY", "http_proxy"} {
+		if v := strings.TrimSpace(s.Env[k]); v != "" {
+			if !strings.Contains(v, "://") {
+				v = "http://" + v
+			}
+			if u, err := url.Parse(v); err == nil && u.Host != "" {
+				return u
+			}
+		}
+	}
+	return nil
+}
+
+// RoutesVia is Routes through a given proxy instead of the system's.
+func RoutesVia(ctx context.Context, proxy *url.URL, domains []string, timeout time.Duration) map[string]Route {
+	out := map[string]Route{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	c := client(proxy, timeout, "tcp")
+	for _, d := range domains {
+		wg.Add(1)
+		go func(d string) {
+			defer wg.Done()
+			if r, ok := trace(ctx, c, d, timeout); ok {
+				mu.Lock()
+				out[d] = r
+				mu.Unlock()
+			}
+		}(d)
+	}
+	wg.Wait()
+	return out
 }

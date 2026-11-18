@@ -15,7 +15,7 @@ func signal(pid int, sig syscall.Signal) error {
 	return err
 }
 
-func (c *osController) Kill(p Proc) error   { return send(p, syscall.SIGKILL) }
+func (c *osController) Kill(p Proc) error { return send(p, syscall.SIGKILL) }
 
 // Close sends SIGTERM and then SIGCONT: a stopped process only handles
 // the pending SIGTERM once it runs again, and quits instead of carrying on.
