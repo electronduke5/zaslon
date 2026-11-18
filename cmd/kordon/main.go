@@ -34,6 +34,10 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) > 2 && os.Args[1] == execHelper {
+		runExecHelper(os.Args[2:]) // zaslon run's child: never returns on success
+		return
+	}
 	attachConsole()
 	if len(os.Args) > 1 {
 		if err := cli(os.Args[1:]); err != nil {
@@ -174,6 +178,13 @@ func cli(args []string) error {
 		return allow(cfg, args[1:])
 	case "profile":
 		return profileCmd(cfg, args[1:])
+	case "run":
+		code, err := runCommand(cfg, args[1:])
+		if err != nil {
+			return err
+		}
+		os.Exit(code)
+		return nil
 	case "config":
 		fmt.Println(app.ConfigPath())
 		return nil
@@ -212,6 +223,8 @@ const usage = `Zaslon - kill switch for apps: freezes them when your network or 
   zaslon allow           allow the current IP
   zaslon allow 1.2.3.4   allow an IP or a subnet (1.2.3.0/24)
   zaslon allow NL        allow a country
+  zaslon run -- CMD ...  run a command and freeze it when the VPN drops
+                         (--allow NL,DE to set what's allowed, --close to close it)
   zaslon profile         list rule profiles (* marks the active one)
   zaslon profile NAME    switch to a profile
   zaslon profile save NAME | delete NAME

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -32,6 +33,7 @@ type Runner struct {
 	cfgMod        time.Time
 	OnConfigError func(error)
 	hold          *crashHold // apps the supervisor froze after a crash, until the IP is checked
+	readOnly      bool       // zaslon run: never writes or re-reads config.yaml, touches nothing system-wide
 
 	routeMu sync.Mutex
 	routes  map[string][]guard.Route
@@ -52,7 +54,11 @@ func (r *Runner) checkRoutes(c *config.Config) map[string][]guard.Route {
 	var apps []string
 	seen := map[string]bool{}
 	var domains []string
-	for _, id := range c.Apps {
+	ids := append([]string(nil), c.Apps...)
+	for _, a := range c.CustomApps { // zaslon run claude: its target is called "claude"
+		ids = append(ids, strings.ToLower(a.Name))
+	}
+	for _, id := range ids {
 		if ds := netwatch.ServiceDomains(id); len(ds) > 0 {
 			apps = append(apps, id)
 			for _, d := range ds {
@@ -97,19 +103,35 @@ func (r *Runner) checkRoutes(c *config.Config) map[string][]guard.Route {
 }
 
 func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
-	r := &Runner{results: make(chan guard.ProbeResult, 4), geo: netwatch.NewGeo(), ctx: ctx}
+	return newRunner(ctx, cfg, procs.New(), false, os.Getpid())
+}
+
+// NewCommandRunner guards one command (zaslon run): ctl lists only its process
+// tree, the config is used as given and never saved or re-read, and nothing
+// system-wide (crash recovery, DNS cache) is touched.
+func NewCommandRunner(ctx context.Context, cfg *config.Config, ctl procs.Controller) *Runner {
+	return newRunner(ctx, cfg, ctl, true, 0)
+}
+
+func newRunner(ctx context.Context, cfg *config.Config, ctl procs.Controller, readOnly bool, self int) *Runner {
+	r := &Runner{results: make(chan guard.ProbeResult, 4), geo: netwatch.NewGeo(), ctx: ctx, readOnly: readOnly}
 	if st, err := os.Stat(ConfigPath()); err == nil {
 		r.cfgMod = st.ModTime()
 	}
-	ctl := procs.New()
-	r.hold = loadCrashHold(ctl)
+	save, onNet := r.save, FlushDNSSoon
+	if readOnly {
+		save = func(*config.Config) error { return nil }
+		onNet = nil
+	} else {
+		r.hold = loadCrashHold(ctl)
+	}
 	r.G = guard.New(cfg, guard.Deps{
 		Fingerprint: netwatch.Fingerprint,
 		StartProbe:  r.probe,
 		Procs:       ctl,
-		SaveConfig:  r.save,
-		OnNetChange: FlushDNSSoon,
-		Self:        os.Getpid(),
+		SaveConfig:  save,
+		OnNetChange: onNet,
+		Self:        self,
 	})
 	return r
 }
@@ -249,7 +271,9 @@ func (r *Runner) Run() {
 		case res := <-r.results:
 			r.G.HandleProbe(time.Now(), res)
 		case now := <-cp.C:
-			r.reloadIfEdited(now)
+			if !r.readOnly {
+				r.reloadIfEdited(now)
+			}
 		}
 	}
 }

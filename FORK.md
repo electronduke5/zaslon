@@ -58,3 +58,7 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
 - macOS apps are told apart by bundle id: the Codex app (com.openai.codex)
   is Codex even in a folder named ChatGPT.app. New presets: Visual Studio
   Code (with its terminals and extensions), Steam.
+- `zaslon run [--allow NL,DE] [--close] -- CMD`: guards one command and what
+  it starts. It begins frozen and runs only after the IP check; with a
+  disallowed IP it freezes, and continues when the VPN is back. Exit code is
+  the command's. Uses config.yaml read-only.
