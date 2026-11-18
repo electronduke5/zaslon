@@ -28,6 +28,7 @@ type Runner struct {
 	modMu         sync.Mutex // save runs on the menu's goroutine too
 	cfgMod        time.Time
 	OnConfigError func(error)
+	hold          *crashHold // apps the supervisor froze after a crash, until the IP is checked
 }
 
 func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
@@ -35,10 +36,12 @@ func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
 	if st, err := os.Stat(ConfigPath()); err == nil {
 		r.cfgMod = st.ModTime()
 	}
+	ctl := procs.New()
+	r.hold = loadCrashHold(ctl)
 	r.G = guard.New(cfg, guard.Deps{
 		Fingerprint: netwatch.Fingerprint,
 		StartProbe:  r.probe,
-		Procs:       procs.New(),
+		Procs:       ctl,
 		SaveConfig:  r.save,
 		Self:        os.Getpid(),
 	})
@@ -136,10 +139,19 @@ func (r *Runner) Run() {
 	cp := time.NewTicker(cfgPoll)
 	defer cp.Stop()
 	defer r.G.Shutdown()
+	defer func() {
+		if r.hold != nil { // quitting before the check finished: don't leave them frozen
+			resumeRecs(r.hold.ctl, r.hold.recs)
+			writeCrash(nil)
+		}
+	}()
 	changes := netwatch.Changes(r.ctx)
 	last := time.Now()
 	r.G.Step(last)
 	for {
+		if r.hold != nil && r.hold.release(r.G.Snapshot(time.Now())) {
+			r.hold = nil
+		}
 		select {
 		case <-r.ctx.Done():
 			return

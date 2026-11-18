@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ef1m03/kordon/internal/app"
+	"github.com/ef1m03/kordon/internal/procs"
 	"github.com/ef1m03/kordon/internal/ui"
 )
 
@@ -52,6 +53,12 @@ func supervise() bool {
 			return true
 		}
 
+		// The apps lost their guard: freeze them now, the restarted process
+		// releases them once it has checked the IP.
+		if n := app.FreezeAfterCrash(procs.New(), os.Getpid()); n > 0 {
+			app.Logf("после сбоя заморожено процессов: %d", n)
+		}
+
 		now := time.Now()
 		crashes = append(crashes, now)
 		for len(crashes) > 0 && now.Sub(crashes[0]) > time.Minute {
@@ -60,6 +67,10 @@ func supervise() bool {
 		app.Logf("Zaslon упал (%v), перезапускаю", err)
 		if len(crashes) > 5 {
 			app.Logf("Zaslon падает слишком часто, останавливаюсь")
+			// Nobody will release them: better unprotected than frozen until reboot.
+			if n := app.ReleaseCrashFrozen(procs.New()); n > 0 {
+				app.Logf("разморожено процессов перед остановкой: %d", n)
+			}
 			app.Notify(ui.T("crash.t"), ui.T("crash.b", app.LogPath()))
 			return true
 		}
