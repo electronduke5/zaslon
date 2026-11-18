@@ -11,13 +11,13 @@ import (
 	"github.com/ef1m03/kordon/internal/app"
 )
 
-// ExtPort is where the Kordon browser extension asks whether AI tabs must
+// ExtPort is where the Zaslon browser extension asks whether AI tabs must
 // pause. A fixed port, because an extension can't read panel.json; it answers
 // one read-only question and only to browser extensions.
-const ExtPort = "47833"
+const ExtPort = "47834"
 
-// StartExt serves GET /ext/v1/state on 127.0.0.1:47833 until ctx ends.
-// A busy port only means the extension can't reach this Kordon.
+// StartExt serves GET /ext/v1/state on 127.0.0.1:47834 until ctx ends.
+// A busy port only means the extension can't reach this Zaslon.
 func (s *Server) StartExt(ctx context.Context) {
 	ln, err := net.Listen("tcp4", "127.0.0.1:"+ExtPort)
 	if err != nil {

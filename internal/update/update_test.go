@@ -35,7 +35,7 @@ func TestNewer(t *testing.T) {
 
 func TestAssetName(t *testing.T) {
 	for _, c := range [][3]string{
-		{"darwin", "arm64", "Kordon-macos.zip"},
+		{"darwin", "arm64", "Zaslon-macos.zip"},
 		{"windows", "amd64", "kordon-windows-amd64.exe"},
 		{"windows", "arm64", "kordon-windows-arm64.exe"},
 		{"linux", "amd64", "kordon-linux-amd64.tar.gz"},
@@ -47,11 +47,11 @@ func TestAssetName(t *testing.T) {
 }
 
 func TestSumFor(t *testing.T) {
-	sums := "aaa  Kordon-macos.zip\nBBB  kordon-windows-amd64.exe\nccc *kordon-linux-amd64.tar.gz\n"
+	sums := "aaa  Zaslon-macos.zip\nBBB  kordon-windows-amd64.exe\nccc *kordon-linux-amd64.tar.gz\n"
 	if sumFor(sums, "kordon-windows-amd64.exe") != "bbb" || sumFor(sums, "kordon-linux-amd64.tar.gz") != "ccc" {
 		t.Fatal("sum not found")
 	}
-	if sumFor(sums, "Kordon-macos") != "" {
+	if sumFor(sums, "Zaslon-macos") != "" {
 		t.Fatal("partial name matched")
 	}
 }

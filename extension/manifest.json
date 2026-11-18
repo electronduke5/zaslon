@@ -29,7 +29,7 @@
     "privacy"
   ],
   "host_permissions": [
-    "http://127.0.0.1:47833/*",
+    "http://127.0.0.1:47834/*",
     "https://claude.ai/*",
     "https://*.claude.ai/*",
     "https://chatgpt.com/*",

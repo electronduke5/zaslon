@@ -1,0 +1,29 @@
+# Zaslon
+
+Zaslon is a fork of [Kordon](https://github.com/ef1m03/kordon) 1.2.2 by Efimov Dev,
+taken from commit `e01c7c43`, the last one published under GPL-3.0. Zaslon is
+distributed under the same GPL-3.0 license (see LICENSE). "Kordon" and its logo
+belong to Efimov Dev and are not used for this product.
+
+## Changes from Kordon (2026-11-18)
+
+- Renamed to Zaslon: menu, panel, tray window, notifications, CLI (`zaslon`),
+  bundle id `dev.local.zaslon`, LaunchAgent label, Windows autostart value.
+- Separate data folder (`~/Library/Application Support/Zaslon`, `%APPDATA%\Zaslon`,
+  `~/.config/zaslon`), log `zaslon.log`, lock `zaslon.lock`, env `ZASLON_DIR`, so it
+  can live next to an installed Kordon.
+- Browser extension port moved from 47833 to 47834 (extension updated to match).
+- No update checks: `internal/update.Repo` is empty. Set it at build time only to
+  the fork's own releases, never to `ef1m03/kordon` (those are closed-source).
+- No calls to the Efimov Dev service (user count, Telegram alerts). They turn on
+  only if `ZASLON_CLOUD_URL` points to your own deployment of `server/kordon_cloud.py`;
+  otherwise the panel hides those settings.
+- "Report a problem" opens the local log instead of an issue in the upstream repo.
+- Studio and support links removed; "About" links to the upstream GPL source.
+- New app icon (a barrier gate) instead of the Kordon shield.
+
+## Build (macOS)
+
+```bash
+VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip
+```

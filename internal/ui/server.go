@@ -24,12 +24,13 @@ import (
 	"github.com/ef1m03/kordon/internal/config"
 	"github.com/ef1m03/kordon/internal/guard"
 	"github.com/ef1m03/kordon/internal/procs"
+	kupdate "github.com/ef1m03/kordon/internal/update"
 )
 
 //go:embed panel
 var panelFiles embed.FS
 
-// Server is the local API behind the Kordon panel. It listens on 127.0.0.1 only,
+// Server is the local API behind the Zaslon panel. It listens on 127.0.0.1 only,
 // and every request needs the random token from panel.json (readable by the user
 // only), so neither another site in a browser nor another user can reach it.
 type Server struct {
@@ -54,7 +55,7 @@ type Server struct {
 	addr        string
 }
 
-const cookieName = "kordon"
+const cookieName = "zaslon"
 
 // OnboardingPending: a fresh install that hasn't been through the first setup.
 func (s *Server) OnboardingPending() bool { return s.first != nil && s.first.isPending() }
@@ -67,7 +68,7 @@ type PanelInfo struct {
 
 func panelInfoPath() string { return filepath.Join(app.Dir(), "panel.json") }
 
-// ReadPanelInfo returns the address of the running Kordon's panel.
+// ReadPanelInfo returns the address of the running Zaslon's panel.
 func ReadPanelInfo() (PanelInfo, error) {
 	var p PanelInfo
 	b, err := os.ReadFile(panelInfoPath())
@@ -130,7 +131,7 @@ func (s *Server) guardRequest(next http.Handler) http.Handler {
 		}
 		c, err := r.Cookie(cookieName)
 		if err != nil || !s.tokenOK(c.Value) {
-			http.Error(w, "Откройте панель из меню Kordon. Open the panel from the Kordon menu.", http.StatusUnauthorized)
+			http.Error(w, "Откройте панель из меню Zaslon. Open the panel from the Zaslon menu.", http.StatusUnauthorized)
 			return
 		}
 		if r.Method == http.MethodPost && r.Header.Get("Origin") != "http://"+s.addr {
@@ -262,7 +263,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		}
 	}
 	writeJSON(w, map[string]any{
-		"lang": Lang, "goos": runtime.GOOS, "version": s.Version, "studioUrl": app.StudioURL,
+		"lang": Lang, "goos": runtime.GOOS, "version": s.Version, "studioUrl": app.StudioURL, "cloud": app.CloudEnabled(), "updates": kupdate.Repo != "",
 		"status": panelStatus(snap), "statusText": StatusLine(snap), "reason": reasonKey(snap.Reason), "reasonText": reasonText(snap.Reason),
 		"graceLeft": int(snap.GraceLeft.Seconds()), "paused": snap.Paused(), "pausedUntil": pausedUntil,
 		"ip": snap.IP, "country": countryOf(snap.Country), "ip6": snap.IP6, "country6": countryOf(snap.Country6),
@@ -463,8 +464,11 @@ func (s *Server) apply(a action) error {
 	case "open_log":
 		return app.OpenFile(app.LogPath())
 	case "report":
-		return app.OpenURL(app.ReportURL(s.Version))
+		return app.OpenFile(app.LogPath()) // the fork has no issue tracker of its own yet
 	case "open_url":
+		if a.Value == "" {
+			return errors.New("unknown link")
+		}
 		if a.Value == app.RepoURL || a.Value == app.StudioURL || a.Value == app.TelegramURL || strings.HasPrefix(a.Value, app.RepoURL+"/") {
 			return app.OpenURL(a.Value)
 		}

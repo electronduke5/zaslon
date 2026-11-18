@@ -1,4 +1,4 @@
-// Package update checks GitHub for a newer Kordon and installs it on request.
+// Package update checks GitHub for a newer Zaslon and installs it on request.
 //
 // Nothing is installed silently: the menu offers the update and the user clicks.
 // The downloaded file is checked against the release's SHA256SUMS.txt.
@@ -24,7 +24,15 @@ import (
 	"github.com/ef1m03/kordon/internal/netwatch"
 )
 
-const latestURL = "https://api.github.com/repos/ef1m03/kordon/releases/latest"
+// Repo is the GitHub "owner/name" whose releases this build updates from. It is
+// empty in the fork, so no update is ever looked up; set it at build time with
+// -ldflags "-X github.com/ef1m03/kordon/internal/update.Repo=owner/name"
+// once the fork publishes its own releases. Never point it at ef1m03/kordon:
+// its releases are the closed-source Kordon.
+var Repo = ""
+
+// ErrDisabled: this build has no release source.
+var ErrDisabled = errors.New("updates are disabled in this build")
 
 // Release is the part of GitHub's release JSON that matters here.
 type Release struct {
@@ -85,7 +93,7 @@ func Newer(current, latest string) bool {
 func AssetName(goos, goarch string) string {
 	switch goos {
 	case "darwin":
-		return "Kordon-macos.zip"
+		return "Zaslon-macos.zip"
 	case "windows":
 		return "kordon-windows-" + goarch + ".exe"
 	}
@@ -95,7 +103,10 @@ func AssetName(goos, goarch string) string {
 // Latest asks GitHub for the newest release.
 func Latest(ctx context.Context) (Release, error) {
 	var r Release
-	req, _ := http.NewRequestWithContext(ctx, "GET", latestURL, nil)
+	if Repo == "" {
+		return r, ErrDisabled
+	}
+	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/"+Repo+"/releases/latest", nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := netwatch.HTTPClient(15 * time.Second).Do(req)
 	if err != nil {

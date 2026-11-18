@@ -31,7 +31,7 @@ type whatsNew struct {
 
 func seenPath() string { return filepath.Join(app.Dir(), "seen-version") }
 
-// newWhatsNew must run before Kordon writes state.json for the first time:
+// newWhatsNew must run before Zaslon writes state.json for the first time:
 // a state.json from an earlier run tells an update from a fresh install.
 func newWhatsNew(version string) *whatsNew {
 	w := &whatsNew{}

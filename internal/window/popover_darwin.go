@@ -11,24 +11,24 @@ static const CGFloat popWidth = 340;
 
 // A borderless panel that can take the keyboard (Escape, text selection)
 // without activating the app, like the system's own menu bar popovers.
-@interface KordonPanel : NSPanel
+@interface ZaslonPanel : NSPanel
 @end
-@implementation KordonPanel
+@implementation ZaslonPanel
 - (BOOL)canBecomeKeyWindow { return YES; }
 @end
 
-@interface KordonPop : NSObject <NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate>
-@property (strong) KordonPanel *panel;
+@interface ZaslonPop : NSObject <NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate>
+@property (strong) ZaslonPanel *panel;
 @property (strong) WKWebView *web;
 @property (assign) CFTimeInterval hiddenAt;
 @property (assign) CGFloat height;
 @end
 
-@implementation KordonPop
+@implementation ZaslonPop
 
 - (void)setupWithURL:(NSString *)url {
 	self.height = 420;
-	self.panel = [[KordonPanel alloc] initWithContentRect:NSMakeRect(0, 0, popWidth, self.height)
+	self.panel = [[ZaslonPanel alloc] initWithContentRect:NSMakeRect(0, 0, popWidth, self.height)
 		styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
 		backing:NSBackingStoreBuffered defer:NO];
 	self.panel.level = NSPopUpMenuWindowLevel;
@@ -74,7 +74,7 @@ static const CGFloat popWidth = 340;
 	}
 	NSRect vis = screen.visibleFrame;
 	CGFloat x = m.x - popWidth / 2;
-	// Opened by Kordon itself (first start), not by a click: the right corner.
+	// Opened by Zaslon itself (first start), not by a click: the right corner.
 	if (m.y < NSMaxY(screen.frame) - 40) x = NSMaxX(vis) - popWidth - 12;
 	x = MAX(NSMinX(vis) + 8, MIN(x, NSMaxX(vis) - popWidth - 8));
 	CGFloat top = NSMaxY(vis) - 6;
@@ -133,13 +133,13 @@ static const CGFloat popWidth = 340;
 }
 @end
 
-static KordonPop *pop;
+static ZaslonPop *pop;
 
 static void kordon_pop_run(const char *url) {
 	@autoreleasepool {
 		[NSApplication sharedApplication];
 		[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
-		pop = [KordonPop new];
+		pop = [ZaslonPop new];
 		[pop setupWithURL:[NSString stringWithUTF8String:url]];
 		[NSApp run];
 	}
@@ -168,7 +168,7 @@ import (
 func init() { runtime.LockOSThread() } // Cocoa wants the main thread
 
 // Popover runs the tray window: a hidden, ready window that shows on "toggle",
-// "show" and "hide" lines from cmds, until cmds closes (Kordon has exited).
+// "show" and "hide" lines from cmds, until cmds closes (Zaslon has exited).
 func Popover(url string, cmds io.Reader) error {
 	go func() {
 		sc := bufio.NewScanner(cmds)

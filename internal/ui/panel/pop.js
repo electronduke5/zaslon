@@ -1,4 +1,4 @@
-// The tray window. Kordon's native side keeps this page loaded in a hidden
+// The tray window. Zaslon's native side keeps this page loaded in a hidden
 // window and calls kordonShow() / kordonHide() when the icon is clicked, so
 // opening it costs nothing. While shown it polls /api/state once a second.
 "use strict";
@@ -7,9 +7,9 @@ const L = {
   ru: {
     ob_t: "Привет! Настроим за минуту", ob_ip: "Я разрешил текущий адрес:", ob_q: "Это адрес VPN?", ob_yes: "Да, это VPN", ob_no: "Нет",
     ob_off: "Тогда включи VPN: как только появится его адрес, нажми «Разрешить этот IP» ниже. До этого программы на паузе.",
-    ob_country: "Разрешить всю страну", ob_apps: "Ещё запущено - защищать?", ob_ping: "Учитывать меня в счётчике пользователей Kordon",
+    ob_country: "Разрешить всю страну", ob_apps: "Ещё запущено - защищать?", ob_ping: "Учитывать меня в счётчике пользователей Zaslon",
     ob_ping_d: "Раз в день: только версия и система. Без IP, без номера установки.", ob_done: "Готово",
-    ping_t: "Помочь посчитать пользователей?", ping_d: "Раз в день Kordon отправит только версию и систему. Без IP и без номера установки.", ping_yes: "Да, учитывать", ping_no: "Нет",
+    ping_t: "Помочь посчитать пользователей?", ping_d: "Раз в день Zaslon отправит только версию и систему. Без IP и без номера установки.", ping_yes: "Да, учитывать", ping_no: "Нет",
     h_ok: "Защита включена", h_frozen: "Приложения на паузе", h_blocked: "Приложения закрыты", h_starting: "Проверяю IP…",
     h_paused: "Защита на паузе", paused_until: "до", paused_forever: "до перезапуска",
     allowed: "разрешено", not_allowed: "не разрешено", offline: "Нет интернета", checking: "Проверяю…",
@@ -20,7 +20,7 @@ const L = {
     pause: "Пауза", check: "Проверить IP", trust: "Эта сеть\nдоверенная", trusted_a: "Сеть\nдоверенная", panel: "Панель",
     p15: "15 мин", p60: "1 час", pF: "До перезапуска", unpause: "Включить защиту",
     allow_ip: "Разрешить этот IP", allow_country: "Разрешить всю страну", pause15: "Пауза защиты на 15 мин",
-    upd: "Kordon", upd_btn: "Обновить", whats: "Что нового", hide: "Скрыть", installing: "Обновляю до", of: "из", mb: "МБ",
+    upd: "Zaslon", upd_btn: "Обновить", whats: "Что нового", hide: "Скрыть", installing: "Обновляю до", of: "из", mb: "МБ",
     upd_note: "Проверю контрольную сумму и перезапущусь. Защита не выключится.",
     updated: "Обновлено до", all: "Все изменения",
     open: "Открыть панель →", checked: "Проверяю", trusted_t: "Сеть добавлена в доверенные",
@@ -28,9 +28,9 @@ const L = {
   en: {
     ob_t: "Hi! A one-minute setup", ob_ip: "I've allowed the current address:", ob_q: "Is this your VPN's address?", ob_yes: "Yes, the VPN", ob_no: "No",
     ob_off: "Then turn the VPN on: once its address shows up, press \"Allow this IP\" below. Until then the apps stay paused.",
-    ob_country: "Allow the whole country", ob_apps: "Also running - protect them?", ob_ping: "Count me among Kordon's users",
+    ob_country: "Allow the whole country", ob_apps: "Also running - protect them?", ob_ping: "Count me among Zaslon's users",
     ob_ping_d: "Once a day: just the version and the OS. No IP, no install id.", ob_done: "Done",
-    ping_t: "Help count Kordon's users?", ping_d: "Once a day Kordon sends only its version and the OS. No IP, no install id.", ping_yes: "Yes, count me", ping_no: "No",
+    ping_t: "Help count Zaslon's users?", ping_d: "Once a day Zaslon sends only its version and the OS. No IP, no install id.", ping_yes: "Yes, count me", ping_no: "No",
     h_ok: "Protection is on", h_frozen: "Apps are paused", h_blocked: "Apps are closed", h_starting: "Checking IP…",
     h_paused: "Protection paused", paused_until: "until", paused_forever: "until restart",
     allowed: "allowed", not_allowed: "not allowed", offline: "No internet", checking: "Checking…",
@@ -41,7 +41,7 @@ const L = {
     pause: "Pause", check: "Check IP", trust: "Trust this\nnetwork", trusted_a: "Trusted\nnetwork", panel: "Panel",
     p15: "15 min", p60: "1 hour", pF: "Until restart", unpause: "Turn protection on",
     allow_ip: "Allow this IP", allow_country: "Allow the whole country", pause15: "Pause protection for 15 min",
-    upd: "Kordon", upd_btn: "Update", whats: "What's new", hide: "Hide", installing: "Updating to", of: "of", mb: "MB",
+    upd: "Zaslon", upd_btn: "Update", whats: "What's new", hide: "Hide", installing: "Updating to", of: "of", mb: "MB",
     upd_note: "I'll check the checksum and restart. Protection stays on.",
     updated: "Updated to", all: "All changes",
     open: "Open the panel →", checked: "Checking", trusted_t: "Network added to trusted",
@@ -116,7 +116,7 @@ function onboardCard() {
 
 // For people who updated from a version without the count: asked once, nothing is sent until they say yes.
 function pingCard() {
-  if (S.usagePing !== "ask" || S.onboarding?.pending) return "";
+  if (!S.cloud || S.usagePing !== "ask" || S.onboarding?.pending) return "";
   return `<div class="upd ping"><div class="h"><span class="v">${t("ping_t")}</span></div>
     <div class="note" style="margin:6px 0 10px">${t("ping_d")}</div>
     <div class="b"><button class="btn pri" data-op="usage_ping" data-value="on">${t("ping_yes")}</button><button class="btn" data-op="usage_ping" data-value="off">${t("ping_no")}</button></div></div>`;
@@ -212,10 +212,10 @@ function actions() {
 }
 
 function render() {
-  const html = `<div class="top"><img src="icon.png" alt=""><b>Kordon</b><span class="sp"></span>
+  const html = `<div class="top"><img src="icon.png" alt=""><b>Zaslon</b><span class="sp"></span>
       <button class="ib" data-panel="overview" title="${t("panel")}">${svg("panel")}</button></div>
     ${onboardCard() || updateCard() || pingCard()}${hero()}${apps()}${actions()}
-    <div class="foot"><button class="open" data-panel="overview">${t("open")}</button><button class="studio" data-url="${esc(S.studioUrl)}">efimovdev.ru</button></div>`;
+    <div class="foot"><button class="open" data-panel="overview">${t("open")}</button>${S.studioUrl ? `<button class="studio" data-url="${esc(S.studioUrl)}">efimovdev.ru</button>` : ""}</div>`;
   if (html === lastHTML) return;
   lastHTML = html;
   document.getElementById("pop").innerHTML = html;
@@ -239,7 +239,7 @@ async function refresh() {
     S = await r.json();
     document.documentElement.lang = S.lang;
     render();
-  } catch (_) { /* Kordon is restarting */ }
+  } catch (_) { /* Zaslon is restarting */ }
 }
 
 let toastTimer;

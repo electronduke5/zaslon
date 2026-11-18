@@ -1,4 +1,4 @@
-// Kordon freezes chosen apps the moment your network or public IP changes,
+// Zaslon freezes chosen apps the moment your network or public IP changes,
 // and closes them if an allowed IP doesn't come back.
 //
 //	kordon                 start in the menu bar / tray
@@ -37,7 +37,7 @@ func main() {
 	attachConsole()
 	if len(os.Args) > 1 {
 		if err := cli(os.Args[1:]); err != nil {
-			fmt.Fprintln(os.Stderr, "kordon:", err)
+			fmt.Fprintln(os.Stderr, "zaslon:", err)
 			os.Exit(1)
 		}
 		return
@@ -88,11 +88,11 @@ func run(tray bool) {
 		cfg = config.Default()
 	}
 	setupLang(cfg)
-	if created && os.Getenv("KORDON_DIR") == "" {
+	if created && os.Getenv("ZASLON_DIR") == "" {
 		// First start: run at login by default, it's a kill switch after all.
 		_ = app.SetAutostart(true)
 	}
-	app.Logf("Kordon %s started", version)
+	app.Logf("Zaslon %s started", version)
 	update.Cleanup()
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -125,7 +125,7 @@ func run(tray bool) {
 	stop := func() {
 		cancel()
 		<-done // Run un-freezes everything before returning
-		app.Logf("Kordon stopped")
+		app.Logf("Zaslon stopped")
 	}
 
 	sig := make(chan os.Signal, 1)
@@ -153,7 +153,7 @@ func run(tray bool) {
 }
 
 func fatal(err error) {
-	fmt.Fprintln(os.Stderr, "kordon:", err)
+	fmt.Fprintln(os.Stderr, "zaslon:", err)
 	os.Exit(1)
 }
 
@@ -177,7 +177,7 @@ func cli(args []string) error {
 		return nil
 	case "autostart":
 		if len(args) < 2 || (args[1] != "on" && args[1] != "off") {
-			return errors.New("usage: kordon autostart on|off")
+			return errors.New("usage: zaslon autostart on|off")
 		}
 		return app.SetAutostart(args[1] == "on")
 	case "headless":
@@ -194,7 +194,7 @@ func cli(args []string) error {
 	case "popover":
 		return runPopover()
 	case "version", "--version", "-v":
-		fmt.Println("kordon", version)
+		fmt.Println("zaslon", version)
 		return nil
 	case "help", "--help", "-h":
 		fmt.Print(usage)
@@ -203,19 +203,19 @@ func cli(args []string) error {
 	return fmt.Errorf("unknown command %q\n\n%s", args[0], usage)
 }
 
-const usage = `Kordon - kill switch for apps: freezes them when your network or IP changes.
+const usage = `Zaslon - kill switch for apps: freezes them when your network or IP changes.
 
-  kordon                 start in the menu bar / tray
-  kordon status          current IP, country and state
-  kordon allow           allow the current IP
-  kordon allow 1.2.3.4   allow an IP or a subnet (1.2.3.0/24)
-  kordon allow NL        allow a country
-  kordon config          print the config file path
-  kordon autostart on|off
-  kordon panel           open the Kordon panel
-  kordon update          install the latest version
-  kordon headless        run without a tray icon
-  kordon version
+  zaslon                 start in the menu bar / tray
+  zaslon status          current IP, country and state
+  zaslon allow           allow the current IP
+  zaslon allow 1.2.3.4   allow an IP or a subnet (1.2.3.0/24)
+  zaslon allow NL        allow a country
+  zaslon config          print the config file path
+  zaslon autostart on|off
+  zaslon panel           open the Zaslon panel
+  zaslon update          install the latest version
+  zaslon headless        run without a tray icon
+  zaslon version
 
 https://github.com/ef1m03/kordon
 `
@@ -239,9 +239,9 @@ func status() error {
 	s, err := app.ReadState()
 	running := err == nil && processAlive(s.PID) && time.Since(s.Updated) < 24*time.Hour
 	if !running {
-		fmt.Println("Kordon:  not running")
+		fmt.Println("Zaslon:  not running")
 	} else {
-		fmt.Println("Kordon: ", s.Line)
+		fmt.Println("Zaslon: ", s.Line)
 		if len(s.Apps) > 0 {
 			fmt.Println("Apps:   ", strings.Join(s.Apps, ", "))
 		}
@@ -291,7 +291,7 @@ func selfUpdate() error {
 		return err
 	}
 	if !update.Newer(version, rel.Version()) {
-		fmt.Println("kordon", version, "is the latest version")
+		fmt.Println("zaslon", version, "is the latest version")
 		return nil
 	}
 	fmt.Println("installing", rel.Version(), "…")
@@ -306,32 +306,32 @@ func selfUpdate() error {
 		if stopProcess(s.PID) {
 			return restart()
 		}
-		fmt.Println("restart Kordon (Quit in the menu and open it again) to use it")
+		fmt.Println("restart Zaslon (Quit in the menu and open it again) to use it")
 	}
 	return nil
 }
 
-// runPopover is the tray window: Kordon starts it hidden and sends it "toggle"
+// runPopover is the tray window: Zaslon starts it hidden and sends it "toggle"
 // lines on stdin when the icon is clicked. Not for people, so not in usage.
 func runPopover() error {
 	p, err := ui.ReadPanelInfo()
 	if err != nil {
-		return errors.New("Kordon is not running")
+		return errors.New("Zaslon is not running")
 	}
 	return window.Popover(p.URL+"pop.html?t="+p.Token, os.Stdin)
 }
 
-// openPanel shows the running Kordon's panel in a window (or the browser on Linux).
+// openPanel shows the running Zaslon's panel in a window (or the browser on Linux).
 func openPanel(page string) error {
 	p, err := ui.ReadPanelInfo()
 	if err != nil {
-		return errors.New("Kordon is not running - start it first")
+		return errors.New("Zaslon is not running - start it first")
 	}
 	url := p.URL + "?t=" + p.Token
 	if page != "" && !strings.ContainsAny(page, "?#&/") {
 		url += "#" + page
 	}
-	if err := window.Open(url, "Kordon", ui.T("panel.close"), ui.T("panel.quit")); err != nil {
+	if err := window.Open(url, "Zaslon", ui.T("panel.close"), ui.T("panel.quit")); err != nil {
 		return app.OpenURL(url)
 	}
 	return nil

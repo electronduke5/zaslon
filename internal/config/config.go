@@ -1,4 +1,4 @@
-// Package config reads and writes Kordon's config.yaml.
+// Package config reads and writes Zaslon's config.yaml.
 //
 // The file is meant to be edited by hand, so it is always written back from a
 // commented template (see render.go) instead of a bare yaml.Marshal.
@@ -76,7 +76,7 @@ type Config struct {
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`
 	UpdateCheck   bool     `yaml:"update_check"`
-	UsagePing     string   `yaml:"usage_ping"` // ask, on, off: count me among Kordon's users (anonymous)
+	UsagePing     string   `yaml:"usage_ping"` // ask, on, off: count me among Zaslon's users (anonymous)
 	Language      string   `yaml:"language"`
 	Notifications bool     `yaml:"notifications"`
 }

@@ -12,7 +12,7 @@
 
   const oFetch = window.fetch;
   window.fetch = function (input, init) {
-    if (paused) return Promise.reject(new TypeError("Kordon: paused, the VPN is off"));
+    if (paused) return Promise.reject(new TypeError("Zaslon: paused, the VPN is off"));
     const ac = new AbortController();
     const sig = (init && init.signal) || (input instanceof Request ? input.signal : null);
     if (sig) {
@@ -62,7 +62,7 @@
     const was = paused;
     paused = !!e.data.pause;
     if (paused && !was) {
-      controllers.forEach((c) => c.abort(new DOMException("Kordon: paused, the VPN is off", "AbortError")));
+      controllers.forEach((c) => c.abort(new DOMException("Zaslon: paused, the VPN is off", "AbortError")));
       controllers.clear();
       sockets.forEach((s) => s.close());
       sockets.clear();

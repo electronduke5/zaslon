@@ -52,7 +52,7 @@ type Tray struct {
 	mBar, mBarIP, mBarCountry, mBarIcon     *systray.MenuItem
 	mAbout, mStudio, mQuit                  *systray.MenuItem
 	mUpdate, mPanel, mTrust, mDNS, mReport  *systray.MenuItem
-	mOpen                                   *systray.MenuItem // "Open Kordon": the tray window
+	mOpen                                   *systray.MenuItem // "Open Zaslon": the tray window
 	pop                                     *popover
 	latest                                  update.Release
 	installing                              bool
@@ -67,7 +67,7 @@ func (t *Tray) Run() {
 }
 
 func (t *Tray) onReady() {
-	systray.SetTooltip("Kordon")
+	systray.SetTooltip("Zaslon")
 	t.setIcon(guard.Snapshot{Config: config.Default()})
 
 	// On macOS and Windows a click on the icon opens the tray window; the menu
@@ -177,6 +177,9 @@ func (t *Tray) onReady() {
 	sep()
 	t.mAbout = item(T("about", t.Version))
 	t.mStudio = item(T("studio"))
+	if app.StudioURL == "" {
+		t.mStudio.Hide()
+	}
 	sep()
 	t.mQuit = systray.AddMenuItem(T("quit"), "")
 	if compact {
@@ -230,7 +233,7 @@ func (t *Tray) loop() {
 			t.G.TrustCurrentNetwork(time.Now(), "")
 			OpenPanel("networks") // to give it a name
 		case <-t.mReport.ClickedCh:
-			_ = app.OpenURL(app.ReportURL(t.Version))
+			_ = app.OpenFile(app.LogPath()) // the fork has no issue tracker of its own yet
 		case <-t.mCheck.ClickedCh:
 			t.G.CheckNow(time.Now())
 		case <-t.mP15.ClickedCh:
@@ -348,7 +351,7 @@ func (t *Tray) InstallUpdate() {
 	}
 }
 
-// installUpdate replaces Kordon with the new version and restarts it; true means we're exiting.
+// installUpdate replaces Zaslon with the new version and restarts it; true means we're exiting.
 func (t *Tray) installUpdate() bool {
 	t.mu.Lock()
 	rel := t.latest
@@ -570,7 +573,7 @@ func (t *Tray) setIcon(s guard.Snapshot) {
 
 	tip := map[Tone]string{Gray: T("tip.paused"), Green: T("tip.ok"), Amber: T("tip.frozen"), Red: T("tip.blocked")}[tone]
 	if s.Status == guard.Starting && !s.Paused() {
-		tip = "Kordon: " + T("starting")
+		tip = "Zaslon: " + T("starting")
 	}
 	if s.IP != "" && s.Config.MenuBar != "icon" {
 		if s.Config.MenuBar == "country" {
@@ -608,6 +611,6 @@ func OpenPanel(page string) {
 		return
 	}
 	cmd := exec.Command(exe, "panel", page)
-	cmd.Env = append(os.Environ(), "KORDON_CHILD=1") // the panel needs no supervisor
+	cmd.Env = append(os.Environ(), "ZASLON_CHILD=1") // the panel needs no supervisor
 	_ = cmd.Start()
 }

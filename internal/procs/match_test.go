@@ -93,7 +93,7 @@ func TestFilterIncludesChildren(t *testing.T) {
 	}
 }
 
-// Kordon's own children (the panel window is Edge on Windows) are never
+// Zaslon's own children (the panel window is Edge on Windows) are never
 // frozen, even when that browser is protected.
 func TestFilterSkipsOwnChildren(t *testing.T) {
 	edge := Rule{Names: []string{"msedge"}}

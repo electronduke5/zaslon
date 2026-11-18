@@ -8,7 +8,7 @@ import (
 )
 
 func TestWhatsNew(t *testing.T) {
-	t.Setenv("KORDON_DIR", t.TempDir())
+	t.Setenv("ZASLON_DIR", t.TempDir())
 
 	// Fresh install: nothing is "new", and the version is remembered.
 	if v, _ := newWhatsNew("1.2.2").get(); v != "" {

@@ -153,44 +153,40 @@ func ICO(imgs ...*image.NRGBA) []byte {
 	return append(hdr.Bytes(), body.Bytes()...)
 }
 
-// AppIcon is the big icon for the .app bundle, the .exe and the README.
+// AppIcon is the big icon for the .app bundle, the .exe and the README:
+// a barrier gate (заслон) on a deep blue tile. Zaslon's own mark, not Kordon's.
 func AppIcon(n int) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, n, n))
 	fn := float64(n)
-	bg := color.NRGBA{0x11, 0x18, 0x27, 0xff}
 	m := fn * 0.09 // macOS icon grid margin
-	fill(img, bg, func(x, y float64) float64 { return roundRectAlpha(x-m, y-m, fn-2*m, fn-2*m, (fn-2*m)*0.225) })
-	// Shield outline with a green dot: "a guarded border". Drawn with 4x4
-	// supersampling; the inner shield is the outer one inset by the stroke width.
-	inShield := func(x, y, cx, top, w, h float64) bool {
-		if y < top || y > top+h {
-			return false
-		}
-		t := (y - top) / h
-		half := w / 2
-		if t > 0.5 {
-			half *= math.Sqrt(math.Max(0, 1-math.Pow((t-0.5)/0.5, 2)))
-		}
-		return math.Abs(x-cx) <= half
-	}
-	sw := fn * 0.05
-	cx, top, w, h := fn/2, fn*0.23, fn*0.46, fn*0.56
-	shield := func(x, y float64) float64 {
-		hit := 0
-		for i := 0; i < 4; i++ {
-			for j := 0; j < 4; j++ {
-				px, py := x-0.5+(float64(i)+0.5)/4, y-0.5+(float64(j)+0.5)/4
-				if inShield(px, py, cx, top, w, h) && !inShield(px, py, cx, top+sw, w-2*sw, h-2.2*sw) {
-					hit++
-				}
-			}
-		}
-		return float64(hit) / 16
-	}
-	fill(img, color.NRGBA{0xe5, 0xe7, 0xeb, 0xff}, shield)
-	fill(img, tones[Green], func(x, y float64) float64 {
-		d := math.Hypot(x-fn/2, y-fn*0.47) - fn*0.085
-		return math.Min(math.Max(0.5-d, 0), 1)
+	fill(img, color.NRGBA{0x0b, 0x2a, 0x4a, 0xff}, func(x, y float64) float64 {
+		return roundRectAlpha(x-m, y-m, fn-2*m, fn-2*m, (fn-2*m)*0.225)
 	})
+	rect := func(x0, y0, w, h, r float64) func(x, y float64) float64 {
+		return func(x, y float64) float64 {
+			if x < x0-1 || y < y0-1 || x > x0+w+1 || y > y0+h+1 {
+				return 0
+			}
+			return roundRectAlpha(x-x0, y-y0, w, h, r)
+		}
+	}
+	light := color.NRGBA{0xe5, 0xe7, 0xeb, 0xff}
+	// Two posts.
+	pw, ph, py := fn*0.07, fn*0.36, fn*0.40
+	fill(img, light, rect(fn*0.22, py, pw, ph, pw/2))
+	fill(img, light, rect(fn*0.71, py, pw, ph, pw/2))
+	// The arm: amber with light stripes.
+	ax, ay, aw, ah := fn*0.18, fn*0.33, fn*0.64, fn*0.12
+	fill(img, tones[Amber], rect(ax, ay, aw, ah, ah/2))
+	for k := 0; k < 3; k++ {
+		sx := ax + aw*(0.2+0.25*float64(k))
+		fill(img, light, func(x, y float64) float64 {
+			if y < ay || y > ay+ah {
+				return 0
+			}
+			d := math.Abs((x-sx)-(y-ay)*0.6) - fn*0.025
+			return math.Min(math.Max(0.5-d, 0), 1) * roundRectAlpha(x-ax, y-ay, aw, ah, ah/2)
+		})
+	}
 	return img
 }

@@ -8,30 +8,33 @@ import (
 	"runtime"
 )
 
-// Dir is where Kordon keeps config.yaml, the log and the state file.
+// Dir is where Zaslon keeps config.yaml, the log and the state file.
 func Dir() string {
-	if d := os.Getenv("KORDON_DIR"); d != "" {
+	if d := os.Getenv("ZASLON_DIR"); d != "" {
 		return d // a separate profile for development and screenshots
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		base = os.TempDir()
 	}
-	name := "Kordon"
+	name := "Zaslon"
 	if runtime.GOOS == "linux" {
-		name = "kordon"
+		name = "zaslon"
 	}
 	return filepath.Join(base, name)
 }
 
 func ConfigPath() string { return filepath.Join(Dir(), "config.yaml") }
-func LogPath() string    { return filepath.Join(Dir(), "kordon.log") }
+func LogPath() string    { return filepath.Join(Dir(), "zaslon.log") }
 func StatePath() string  { return filepath.Join(Dir(), "state.json") }
-func LockPath() string   { return filepath.Join(Dir(), "kordon.lock") }
+func LockPath() string   { return filepath.Join(Dir(), "zaslon.lock") }
 
+// Zaslon is a fork of Kordon 1.2.2 by Efimov Dev (GPL-3.0), detached from the
+// original's services: no update checks, no user count, no Telegram bot.
 const (
-	RepoURL = "https://github.com/ef1m03/kordon"
-	// StudioURL is Kordon's page on the studio site; the tag tells it the visit came from the app.
-	StudioURL   = "https://efimovdev.ru/kordon/?utm_source=kordon&utm_medium=app"
-	TelegramURL = "https://t.me/efimov_dev"
+	// RepoURL is the upstream source this fork is based on (GPL attribution).
+	RepoURL = "https://github.com/ef1m03/kordon/tree/e01c7c43"
+	// StudioURL and TelegramURL are empty: the fork has no studio page or support chat.
+	StudioURL   = ""
+	TelegramURL = ""
 )

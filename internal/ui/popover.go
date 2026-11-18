@@ -29,7 +29,7 @@ func (p *popover) start() error {
 		return err
 	}
 	cmd := exec.Command(exe, "popover")
-	cmd.Env = append(os.Environ(), "KORDON_CHILD=1")
+	cmd.Env = append(os.Environ(), "ZASLON_CHILD=1")
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		return err

@@ -18,13 +18,20 @@ import (
 	"github.com/ef1m03/kordon/internal/netwatch"
 )
 
-// CloudURL is the small Efimov Dev service behind the user count and the
-// Telegram alerts; its code is in server/ of the repository.
-const CloudURL = "https://efimovdev.ru/kordon/api"
+// CloudURL is the service behind the user count and the Telegram alerts; its
+// code is in server/ of the repository. The fork talks to no service by default:
+// set ZASLON_CLOUD_URL to your own deployment of server/kordon_cloud.py.
+var CloudURL = strings.TrimRight(os.Getenv("ZASLON_CLOUD_URL"), "/")
 
-var errCloud = errors.New("the Kordon service didn't answer")
+// CloudEnabled reports whether a service is configured.
+func CloudEnabled() bool { return CloudURL != "" }
+
+var errCloud = errors.New("the Zaslon service didn't answer")
 
 func cloudCall(ctx context.Context, method, path, secret string, body any, out any) error {
+	if !CloudEnabled() {
+		return errCloud
+	}
 	var rd *bytes.Reader
 	if body != nil {
 		b, _ := json.Marshal(body)
@@ -38,7 +45,7 @@ func cloudCall(ctx context.Context, method, path, secret string, body any, out a
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if secret != "" {
-		req.Header.Set("X-Kordon-Secret", secret)
+		req.Header.Set("X-Zaslon-Secret", secret)
 	}
 	resp, err := netwatch.HTTPClient(15 * time.Second).Do(req)
 	if err != nil {
@@ -63,11 +70,11 @@ func releaseVersion(v string) bool {
 	return v != "" && strings.Trim(v, "0123456789.") == ""
 }
 
-// PingLoop counts this Kordon among its users once a day, while enabled says
+// PingLoop counts this Zaslon among its users once a day, while enabled says
 // so (usage_ping: on). It sends the version and the OS, nothing else: no id,
 // and the service keeps no addresses.
 func PingLoop(ctx context.Context, version string, enabled func() bool) {
-	if !releaseVersion(version) {
+	if !releaseVersion(version) || !CloudEnabled() {
 		return
 	}
 	for {
@@ -90,7 +97,7 @@ func PingLoop(ctx context.Context, version string, enabled func() bool) {
 
 // ---- Telegram alerts ----
 
-// Telegram links this Kordon to a chat with the Kordon bot. The secret lives
+// Telegram links this Zaslon to a chat with the Zaslon bot. The secret lives
 // only here (telegram.json, readable by the user only); the service keeps its
 // hash and the chat id.
 type Telegram struct {
