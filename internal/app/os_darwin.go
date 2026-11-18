@@ -13,13 +13,13 @@ func Notify(title, body string) {
 	q := func(s string) string {
 		return `"` + strings.ReplaceAll(strings.ReplaceAll(s, `\`, `\\`), `"`, `\"`) + `"`
 	}
-	_ = exec.Command("/usr/bin/osascript", "-e",
-		fmt.Sprintf("display notification %s with title %s", q(body), q(title))).Start()
+	_ = Spawn(exec.Command("/usr/bin/osascript", "-e",
+		fmt.Sprintf("display notification %s with title %s", q(body), q(title))))
 }
 
-func OpenFile(path string) error { return exec.Command("/usr/bin/open", "-t", path).Start() }
-func OpenURL(u string) error     { return exec.Command("/usr/bin/open", u).Start() }
-func Reveal(path string) error   { return exec.Command("/usr/bin/open", "-R", path).Start() }
+func OpenFile(path string) error { return Spawn(exec.Command("/usr/bin/open", "-t", path)) }
+func OpenURL(u string) error     { return Spawn(exec.Command("/usr/bin/open", u)) }
+func Reveal(path string) error   { return Spawn(exec.Command("/usr/bin/open", "-R", path)) }
 
 func SystemLanguage() string {
 	out, _ := exec.Command("/usr/bin/defaults", "read", "-g", "AppleLanguages").Output()

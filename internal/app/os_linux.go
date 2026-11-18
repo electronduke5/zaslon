@@ -8,12 +8,12 @@ import (
 )
 
 func Notify(title, body string) {
-	_ = exec.Command("notify-send", "-a", "Zaslon", title, body).Start()
+	_ = Spawn(exec.Command("notify-send", "-a", "Zaslon", title, body))
 }
 
-func OpenFile(path string) error { return exec.Command("xdg-open", path).Start() }
-func OpenURL(u string) error     { return exec.Command("xdg-open", u).Start() }
-func Reveal(path string) error   { return exec.Command("xdg-open", filepath.Dir(path)).Start() }
+func OpenFile(path string) error { return Spawn(exec.Command("xdg-open", path)) }
+func OpenURL(u string) error     { return Spawn(exec.Command("xdg-open", u)) }
+func Reveal(path string) error   { return Spawn(exec.Command("xdg-open", filepath.Dir(path))) }
 
 func SystemLanguage() string { return langFromEnv() }
 

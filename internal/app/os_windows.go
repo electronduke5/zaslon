@@ -35,16 +35,16 @@ $t.Item(1).AppendChild($x.CreateTextNode(` + q(body) + `)) > $null
 	for i, c := range u {
 		b[2*i], b[2*i+1] = byte(c), byte(c>>8)
 	}
-	_ = hidden(exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand",
-		base64.StdEncoding.EncodeToString(b))).Start()
+	_ = Spawn(hidden(exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand",
+		base64.StdEncoding.EncodeToString(b))))
 }
 
 // GUI programs are started without hidden(): its SW_HIDE would hide their window too.
-func OpenFile(path string) error { return exec.Command("notepad.exe", path).Start() }
+func OpenFile(path string) error { return Spawn(exec.Command("notepad.exe", path)) }
 func OpenURL(u string) error {
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", u).Start()
+	return Spawn(exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", u))
 }
-func Reveal(path string) error { return exec.Command("explorer.exe", "/select,", path).Start() }
+func Reveal(path string) error { return Spawn(exec.Command("explorer.exe", "/select,", path)) }
 
 func SystemLanguage() string {
 	langs, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)

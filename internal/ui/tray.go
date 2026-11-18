@@ -612,5 +612,5 @@ func OpenPanel(page string) {
 	}
 	cmd := exec.Command(exe, "panel", page)
 	cmd.Env = append(os.Environ(), "ZASLON_CHILD=1") // the panel needs no supervisor
-	_ = cmd.Start()
+	_ = app.Spawn(cmd)
 }
