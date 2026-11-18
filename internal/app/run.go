@@ -107,6 +107,7 @@ func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
 		StartProbe:  r.probe,
 		Procs:       ctl,
 		SaveConfig:  r.save,
+		OnNetChange: FlushDNSSoon,
 		Self:        os.Getpid(),
 	})
 	return r

@@ -99,6 +99,8 @@ type Deps struct {
 	Procs      procs.Controller
 	SaveConfig func(*config.Config) error
 	Self       int
+	// OnNetChange runs (in the background) when the local network changes.
+	OnNetChange func()
 }
 
 // group is a set of apps sharing one allow-list, with its own state.
@@ -310,6 +312,9 @@ func (g *Guard) Step(now time.Time) {
 	if fp := g.d.Fingerprint(); fp != g.lastFP {
 		if g.lastFP != "" {
 			g.emit(now, Event{Kind: EvNetChanged})
+			if f := g.d.OnNetChange; f != nil {
+				go f()
+			}
 			if g.cfg.FreezeOnNetworkChange && !g.paused(now) {
 				for _, gr := range g.groups {
 					if gr.status == OK {

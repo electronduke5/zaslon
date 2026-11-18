@@ -87,3 +87,22 @@ func TestSleepWhilePausedFreezesNothing(t *testing.T) {
 		t.Fatal("froze while paused")
 	}
 }
+
+func TestNetChangeCallsHook(t *testing.T) {
+	h := okHarness(t)
+	called := make(chan struct{}, 4)
+	h.g.d.OnNetChange = func() { called <- struct{}{} }
+	h.step(time.Second) // same network: no call
+	h.fp = "en0=10.0.0.5,utun7=172.19.0.1"
+	h.step(time.Second)
+	select {
+	case <-called:
+	case <-time.After(time.Second):
+		t.Fatal("OnNetChange not called after a network change")
+	}
+	select {
+	case <-called:
+		t.Fatal("called more than once")
+	case <-time.After(100 * time.Millisecond):
+	}
+}
