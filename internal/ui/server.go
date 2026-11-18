@@ -269,6 +269,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		"ip": snap.IP, "country": countryOf(snap.Country), "ip6": snap.IP6, "country6": countryOf(snap.Country6),
 		"others": snap.Others, "offline": snap.Offline, "allowedNow": snap.AllowedNow,
 		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks), "splitRouting": snap.SplitRouting,
+		"timeZone": snap.TimeZone, "tzMismatch": snap.TZMismatch, "tzCountries": snap.TZCountries,
 		"netId": snap.NetID, "network": snap.Network, "trusted": trusted,
 		"apps": apps, "allow": ruleOf(cfg.Allow),
 		"settings": map[string]any{
@@ -277,7 +278,8 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 			"freeze_on_network_change": cfg.FreezeOnNetworkChange, "block_when_offline": cfg.BlockWhenOffline,
 			"check_ipv6": cfg.CheckIPv6, "dns_check": cfg.DNSCheck, "notifications": cfg.Notifications,
 			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely, "route_check": cfg.RouteCheck,
-			"menubar": cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
+			"timezone_check": cfg.TimezoneCheck,
+			"menubar":        cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
 		},
 		"autostart":  app.AutostartEnabled(),
 		"stats":      map[string]any{"days": s.Stats.Last(14, now), "total": s.Stats.Total(), "session": snap.Counters},
@@ -645,7 +647,7 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 		}
 		for k, allowed := range map[string][]string{
 			"dns_check": {"warn", "block", "off"}, "menubar": {"ip", "country", "icon"}, "language": {"auto", "ru", "en"},
-			"usage_ping": {"ask", "on", "off"},
+			"usage_ping": {"ask", "on", "off"}, "timezone_check": {"warn", "off"},
 		} {
 			if v, ok := m[k].(string); ok {
 				if !slices.Contains(allowed, v) {

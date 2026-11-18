@@ -36,6 +36,8 @@ const L = {
     trusted_net: "Доверенная сеть", usual_net: "Обычная сеть", unknown_net: "Роутер не виден",
     trust: "Доверять этой сети", allow_ip: "Разрешить этот IP", allow_country: "Разрешить страну", check: "Проверить",
     pause: "Пауза", pause15: "15 минут", pause60: "1 час", pauseF: "До перезапуска", unpause: "Снять паузу",
+    tz: "Часовой пояс выдаёт VPN", tz_d: "сайты видят пояс компьютера, а он не подходит к стране IP. Поменяйте его в Системных настройках → Основные → Дата и время",
+    o_tz: "Часовой пояс и страна IP", o_tz_d: "Предупреждать, если пояс компьютера не подходит к стране IP",
     split: "Раздельная маршрутизация", split_d: "сервисы проверки IP видят разные адреса, но claude.ai, chatgpt.com и другие видят VPN, и программы проверяются по ним",
     others: "Другие сервисы видят", running: "запущено", not_running: "не запущено", frozen: "заморожено", blocked: "закрыто", ok: "работает",
     own_rules: "Свои правила", shared_rules: "Общие правила", rule_hint: "Где можно работать именно этому приложению. Пусто - значит общие правила со страницы «Разрешено».",
@@ -98,6 +100,8 @@ const L = {
     trusted_net: "Trusted network", usual_net: "Regular network", unknown_net: "Router not visible",
     trust: "Trust this network", allow_ip: "Allow this IP", allow_country: "Allow country", check: "Check",
     pause: "Pause", pause15: "15 minutes", pause60: "1 hour", pauseF: "Until restart", unpause: "Resume",
+    tz: "The time zone gives the VPN away", tz_d: "sites see the computer's time zone, and it doesn't fit the IP's country. Change it in System Settings → General → Date & Time",
+    o_tz: "Time zone vs IP country", o_tz_d: "Warn when the computer's time zone doesn't fit the IP's country",
     split: "Split routing", split_d: "the IP services see different addresses, but claude.ai, chatgpt.com and others see the VPN, and apps are checked by those",
     others: "Other services see", running: "running", not_running: "not running", frozen: "frozen", blocked: "closed", ok: "running",
     own_rules: "Own rules", shared_rules: "Shared rules", rule_hint: "Where this app may run. Empty means the shared rules from the Allowed page.",
@@ -231,7 +235,8 @@ function overview() {
   const upd = S.update ? `<div class="banner"><b>${t("update_avail")} ${esc(S.update)}</b><span class="grow"></span><button class="btn primary" data-op="install_update">${t("update_btn")}</button></div>` : "";
   const ipV = S.offline ? t("offline") : S.ip ? esc(S.ip) : t("checking");
   const others = (S.others && S.others.length ? `<div class="s">${t("others")}: ${S.others.map(esc).join(", ")}</div>` : "")
-    + (S.splitRouting ? `<div class="s good">${t("split")}: ${t("split_d")}</div>` : "");
+    + (S.splitRouting ? `<div class="s good">${t("split")}: ${t("split_d")}</div>` : "")
+    + (S.tzMismatch ? `<div class="s bad">${t("tz")}: ${esc(S.timeZone)} — ${t("tz_d")}</div>` : "");
   const dnsTile = S.dns
     ? `<div class="card tile ${S.dnsLeak ? "warn" : ""}"><div class="k">${t("dns")}</div><div class="v">${esc(S.dns)}</div><div class="s">${country(S.dnsCountry)} · ${S.dnsLeak ? t("dns_leak") : t("dns_ok")}</div></div>`
     : `<div class="card tile"><div class="k">${t("dns")}</div><div class="v">-</div><div class="s">${t("dns_unknown")}</div></div>`;
@@ -383,6 +388,7 @@ function settings() {
     ${toggleSet("block_when_offline", t("o_offline"), t("o_offline_d"), s.block_when_offline)}
     ${toggleSet("check_ipv6", t("o_ipv6"), t("o_ipv6_d"), s.check_ipv6)}
     ${toggleSet("route_check", t("o_route"), t("o_route_d"), s.route_check)}
+    ${selSet("timezone_check", t("o_tz"), t("o_tz_d"), s.timezone_check, [["warn", t("on")], ["off", t("off")]])}
     ${selSet("dns_check", t("o_dns"), t("o_dns_d"), s.dns_check, [["warn", t("dns_warn")], ["block", t("dns_block")], ["off", t("dns_off")]])}
     ${toggleSet("keep_frozen", t("o_keep"), t("o_keep_d"), s.keep_frozen)}
     ${s.keep_frozen ? "" : numSet("grace", t("o_grace"), t("o_grace_d"), s.grace)}

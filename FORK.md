@@ -47,3 +47,5 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   that sends some IP services another way doesn't freeze them. Claude Code's
   proxy from `~/.claude/settings.json` is checked too.
 - The DNS cache is flushed on a network change and again 3 s later.
+- Time zone check: warns once when the system time zone doesn't fit the
+  country sites see (`timezone_check: warn|off`); macOS and Linux.

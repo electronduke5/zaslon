@@ -24,6 +24,7 @@ import (
 
 	"github.com/ef1m03/kordon/internal/config"
 	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/ef1m03/kordon/internal/tz"
 )
 
 type Status int
@@ -89,7 +90,9 @@ type ProbeResult struct {
 	// Routes: per app preset id, what its services' servers see. Missing means
 	// not checked or no answer, which is not a leak.
 	Routes map[string][]Route
-	Err    error
+	// TimeZone is the system time zone at the time of the check.
+	TimeZone string
+	Err      error
 }
 
 type Deps struct {
@@ -150,6 +153,8 @@ type Guard struct {
 	recovered    bool
 	lastStep     time.Time
 	dnsWarned    string
+	tz           string
+	tzWarned     string
 	asleep       bool // between WillSleep and the wake
 	failedOnce   bool // the last check failed while we were online: one more try before "offline"
 	routes       map[string][]Route
@@ -474,6 +479,13 @@ func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 	g.ip6, g.cc6, g.votes, g.others = r.IP6, r.Country6, r.Votes, r.Others
 	g.dns, g.dnsCC = r.DNS, r.DNSCountry
 	g.routes = r.Routes
+	g.tz = r.TimeZone
+	if g.tzMismatch() {
+		if k := g.tz + "|" + g.siteCountry(); k != g.tzWarned {
+			g.tzWarned = k
+			g.emit(now, Event{Kind: EvTimeZone, Network: g.tz, Country: g.siteCountry(), Notify: true})
+		}
+	}
 
 	if g.cfg.Allow.IsEmpty() {
 		// First run: whatever network the user installed Zaslon on is the right one.
@@ -563,6 +575,31 @@ func (g *Guard) routeVerdict(gr *group, a config.Allow) routeResult {
 		return routeGood
 	}
 	return routeUnknown
+}
+
+// siteCountry is the country sites see: the AI services' view under split
+// routing (they and the browser go the VPN's way), else the public IP's.
+func (g *Guard) siteCountry() string {
+	if g.splitRouting() {
+		for _, rs := range g.routes {
+			for _, rt := range rs {
+				if rt.Country != "" && g.cfg.Allow.Matches(rt.IP, rt.Country) {
+					return rt.Country
+				}
+			}
+		}
+	}
+	return g.country
+}
+
+// tzMismatch: the system time zone isn't used in the country sites see. Only
+// when the network is otherwise fine: with a home IP the clock is not the issue.
+func (g *Guard) tzMismatch() bool {
+	if g.cfg.TimezoneCheck == "off" || g.trusted() || g.offline {
+		return false
+	}
+	cc := g.siteCountry()
+	return tz.Mismatch(g.tz, cc)
 }
 
 // SplitRouting: the IP services disagree, but the apps' own services agree on

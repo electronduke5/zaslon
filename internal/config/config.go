@@ -78,7 +78,9 @@ type Config struct {
 	MinAgree   int      `yaml:"min_agree"`
 	CheckIPv6  bool     `yaml:"check_ipv6"`
 	// RouteCheck asks the AI services themselves which address they see.
-	RouteCheck    bool     `yaml:"route_check"`
+	RouteCheck bool `yaml:"route_check"`
+	// TimezoneCheck: "warn" when the system time zone doesn't fit the IP's country, or "off".
+	TimezoneCheck string   `yaml:"timezone_check"`
 	DNSCheck      string   `yaml:"dns_check"`
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`
@@ -115,6 +117,7 @@ func Default() *Config {
 		MinAgree:              2,
 		CheckIPv6:             true,
 		RouteCheck:            true,
+		TimezoneCheck:         "warn",
 		DNSCheck:              "warn",
 		IPv6Services:          append([]string(nil), DefaultIPv6Services...),
 		MenuBar:               "ip",
@@ -177,6 +180,9 @@ func (c *Config) normalize() error {
 	case "warn", "block", "off":
 	default:
 		c.DNSCheck = "warn"
+	}
+	if c.TimezoneCheck != "off" {
+		c.TimezoneCheck = "warn"
 	}
 	rules := map[string]Allow{}
 	for k, a := range c.AppRules {

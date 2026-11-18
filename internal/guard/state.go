@@ -7,6 +7,7 @@ import (
 
 	"github.com/ef1m03/kordon/internal/config"
 	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/ef1m03/kordon/internal/tz"
 )
 
 type EventKind int
@@ -26,8 +27,9 @@ const (
 	EvUnpaused
 	EvAllowedIP
 	EvAllowedCountry
-	EvDNSLeak // DNS resolver is elsewhere than the VPN (dns_check: warn)
-	EvTrusted // on a trusted network (or it was just added)
+	EvDNSLeak  // DNS resolver is elsewhere than the VPN (dns_check: warn)
+	EvTrusted  // on a trusted network (or it was just added)
+	EvTimeZone // the system time zone doesn't match the IP's country (Network holds the zone)
 )
 
 type Event struct {
@@ -65,6 +67,9 @@ type Snapshot struct {
 	DNSLeak         bool
 	RouteLeaks      map[string][]Route // app name -> service addresses that aren't allowed
 	SplitRouting    bool               // IP services disagree, the apps' own services see the VPN
+	TimeZone        string             // system time zone, "" if unknown
+	TZMismatch      bool               // sites see a time zone that doesn't fit the IP's country
+	TZCountries     []string           // countries that use TimeZone
 	NetID           string
 	Network         string // name of the trusted network we're on, if any
 	Offline         bool
@@ -98,6 +103,8 @@ func (g *Guard) snapshot(now time.Time) Snapshot {
 		s.RouteLeaks = g.routeLeaks()
 		s.SplitRouting = g.splitRouting()
 	}
+	s.TimeZone, s.TZCountries = g.tz, tz.Countries(g.tz)
+	s.TZMismatch = g.tzMismatch()
 	if g.paused(now) {
 		s.PausedUntil = g.pausedUntil
 	}

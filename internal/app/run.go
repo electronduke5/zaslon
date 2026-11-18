@@ -13,6 +13,7 @@ import (
 	"github.com/ef1m03/kordon/internal/netwatch"
 	"github.com/ef1m03/kordon/internal/power"
 	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/ef1m03/kordon/internal/tz"
 )
 
 const (
@@ -138,6 +139,7 @@ func (r *Runner) probe(c *config.Config) {
 		go func() {
 			defer wg.Done()
 			res.Routes = r.checkRoutes(c)
+			res.TimeZone = tz.Current()
 		}()
 		wg.Add(1)
 		go func() {

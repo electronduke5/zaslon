@@ -135,6 +135,7 @@ var msgs = map[string]map[string]string{
 		"ev.dnsleak.t":      "DNS идёт мимо VPN",
 		"ev.dnsleak.b":      "Запросы к сайтам уходят через %s, а не через VPN. Сайты, которые вы открываете, видны провайдеру. Включите DNS в настройках VPN.",
 		"ev.trusted":        "Доверенная сеть: %s",
+		"ev.tz":             "Часовой пояс выдаёт VPN: %s, а IP в стране %s. Поменяйте пояс в настройках системы",
 		"ev.frozen.dns.b":   "IP через VPN, но DNS идёт через %s. Если не исправится за %s, закрою.",
 		"ev.blocked.dns.b":  "DNS идёт через %s мимо VPN. Включите DNS в настройках VPN.",
 		"panel.err.custom":  "Нужны название и хотя бы одно правило поиска",
@@ -268,6 +269,7 @@ var msgs = map[string]map[string]string{
 		"ev.dnsleak.t":      "DNS bypasses the VPN",
 		"ev.dnsleak.b":      "Lookups go through %s instead of the VPN, so your ISP sees which sites you open. Turn on DNS in your VPN settings.",
 		"ev.trusted":        "Trusted network: %s",
+		"ev.tz":             "The time zone gives the VPN away: %s, but the IP is in %s. Change the zone in the system settings",
 		"ev.frozen.dns.b":   "The IP goes through the VPN, but DNS goes through %s. If it isn't fixed within %s, I'll close it.",
 		"ev.blocked.dns.b":  "DNS goes through %s, around the VPN. Turn on DNS in your VPN settings.",
 		"panel.err.custom":  "A name and at least one match rule are needed",
@@ -471,6 +473,8 @@ func EventLine(e guard.Event) string {
 		s = T("ev.dnsleak", IPWithCountry(e.IP, e.Country))
 	case guard.EvTrusted:
 		s = T("ev.trusted", e.Network)
+	case guard.EvTimeZone:
+		s = T("ev.tz", e.Network, CountryName(e.Country))
 	}
 	return e.At.Local().Format("15:04:05") + "  " + s
 }
