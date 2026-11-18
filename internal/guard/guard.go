@@ -765,7 +765,7 @@ func (g *Guard) toBlocked(now time.Time, gr *group) {
 }
 
 func (g *Guard) resume(gr *group) {
-	for _, p := range gr.frozen {
+	for _, p := range procs.ChildrenFirst(mapValues(gr.frozen)) {
 		_ = g.d.Procs.Resume(p)
 	}
 	gr.frozen = map[int]procs.Proc{}
@@ -838,7 +838,7 @@ func (g *Guard) enforce(now time.Time) {
 		// after start, while the first check runs) are frozen and owned by their
 		// group below, so they are released by the normal path, never early.
 		g.recovered = true
-		for _, p := range list {
+		for _, p := range procs.ChildrenFirst(list) {
 			if gr := groupOf[p.AppID]; gr != nil && (g.paused(now) || gr.status == OK) {
 				_ = g.d.Procs.Resume(p)
 			}

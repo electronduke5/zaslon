@@ -104,12 +104,16 @@ func resumeRecs(ctl procs.Controller, recs []crashRec) int {
 	for _, p := range all {
 		byPID[p.PID] = p
 	}
-	n := 0
+	var todo []procs.Proc
 	for _, r := range recs {
 		p, ok := byPID[r.PID]
 		if !ok || (r.Start != 0 && p.Start != 0 && p.Start != r.Start) {
 			continue
 		}
+		todo = append(todo, p)
+	}
+	n := 0
+	for _, p := range procs.ChildrenFirst(todo) {
 		if ctl.Resume(p) == nil {
 			n++
 		}

@@ -244,8 +244,13 @@ function render() {
 
 // Tell the native window how tall the content is.
 let lastH = 0;
+// Measured from the content itself: .pop is at least as tall as the window
+// (min-height: 100vh), so its scrollHeight could only ever grow.
 function fit() {
-  const h = Math.ceil(document.getElementById("pop").scrollHeight);
+  const pop = document.getElementById("pop");
+  const last = pop.lastElementChild;
+  if (!last) return;
+  const h = Math.ceil(last.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(pop).paddingBottom));
   if (h !== lastH) {
     lastH = h;
     native({ op: "resize", height: h });
@@ -340,3 +345,7 @@ new ResizeObserver(fit).observe(document.getElementById("pop"));
 refresh();
 // Opened on its own (in a browser while testing): behave as if shown.
 if (!window.webkit?.messageHandlers?.kordon && !window.chrome?.webview) window.kordonShow();
+
+// Fonts and the icon change the height after the first render.
+document.fonts?.ready.then(fit);
+window.addEventListener("load", fit);

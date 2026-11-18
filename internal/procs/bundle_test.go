@@ -69,3 +69,36 @@ func TestVSCodeAndSteam(t *testing.T) {
 		t.Fatalf("Steam classified as %q", got)
 	}
 }
+
+func TestOrca(t *testing.T) {
+	app := Proc{PID: 20, PPID: 1, Name: "Orca Helper", Path: "/Applications/Orca.app/Contents/Frameworks/Orca Helper.app/Contents/MacOS/Orca Helper", Bundle: "com.stablyai.orca"}
+	if got := classify(t, app, "orca"); got != "orca" {
+		t.Fatalf("Orca helper classified as %q", got)
+	}
+	// An agent started in an Orca terminal belongs to Orca (child of the app).
+	sh := Proc{PID: 21, PPID: 20, Name: "zsh", Path: "/bin/zsh"}
+	cl := Proc{PID: 22, PPID: 21, Name: "claude", Path: "/Users/u/.local/bin/claude"}
+	cfg := config.Default()
+	cfg.Apps = []string{"orca"}
+	ts := Targets(cfg)
+	for i := range ts {
+		if pr, ok := PresetByID(ts[i].ID); ok {
+			ts[i].Rule = pr.Darwin
+		}
+	}
+	if got := Filter([]Proc{app, sh, cl}, ts, 0); len(got) != 3 {
+		t.Fatalf("Orca's terminal processes: %v", got)
+	}
+}
+
+func TestChildrenFirst(t *testing.T) {
+	ps := []Proc{{PID: 5, PPID: 1}, {PID: 9, PPID: 5}, {PID: 7, PPID: 9}, {PID: 3, PPID: 1}}
+	got := ChildrenFirst(ps)
+	pos := map[int]int{}
+	for i, p := range got {
+		pos[p.PID] = i
+	}
+	if !(pos[7] < pos[9] && pos[9] < pos[5]) {
+		t.Fatalf("order %v", got)
+	}
+}

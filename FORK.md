@@ -75,3 +75,8 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   apps and its sites in the browser extension (`site_groups`): Upwork, Fiverr,
   Binance, Bybit, OKX, Figma, Notion, Netflix and others. Extension 1.1 takes
   those sites from Zaslon and blocks them at the network level.
+- Orca preset (com.stablyai.orca), with everything started in its terminals.
+- Frozen processes are resumed children first, so a terminal's shell never
+  sees its agent stopped (matters when the shell itself is protected, as in
+  Orca or VS Code terminals).
+- The tray window shrinks back to its content (it could only grow before).

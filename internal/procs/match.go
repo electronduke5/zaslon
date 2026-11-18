@@ -128,6 +128,12 @@ var Presets = []Preset{
 		Darwin:  Rule{Names: []string{"gemini"}, Args: []string{"@google/gemini-cli"}},
 		Windows: Rule{Names: []string{"gemini"}},
 		Linux:   Rule{Names: []string{"gemini"}, Args: []string{"@google/gemini-cli"}}},
+	// Orca runs coding agents in its own terminals; the agents themselves
+	// (claude, codex) are matched by their own presets.
+	{ID: "orca", Name: "Orca", Cat: "ai",
+		Darwin:  Rule{Bundles: []string{"com.stablyai.orca"}, Paths: []string{"/Orca.app/"}},
+		Windows: Rule{Names: []string{"Orca"}},
+		Linux:   Rule{Paths: []string{"/opt/Orca/"}}}, // not by name: "orca" is also GNOME's screen reader
 	{ID: "perplexity", Name: "Perplexity", Cat: "ai",
 		Darwin:  Rule{Paths: []string{"/Perplexity.app/"}},
 		Windows: Rule{Names: []string{"Perplexity"}},
@@ -378,4 +384,34 @@ type Controller interface {
 	Resume(p Proc) error
 	Close(p Proc) error // ask to quit (SIGTERM / WM_CLOSE); a frozen process is resumed first
 	Kill(p Proc) error
+}
+
+// ChildrenFirst orders processes so that every one comes before its parent
+// (within the list). Resuming in this order lets a terminal's agent run again
+// before the shell above it, so the shell never sees a stopped job: it would
+// print "suspended" and take the terminal away from the agent.
+func ChildrenFirst(ps []Proc) []Proc {
+	in := make(map[int]Proc, len(ps))
+	for _, p := range ps {
+		in[p.PID] = p
+	}
+	depth := func(p Proc) int {
+		d := 0
+		for q, ok := p, true; ok && d < 64; d++ {
+			if q.PPID == q.PID {
+				break
+			}
+			q, ok = in[q.PPID]
+		}
+		return d
+	}
+	out := append([]Proc(nil), ps...)
+	sort.SliceStable(out, func(i, j int) bool {
+		di, dj := depth(out[i]), depth(out[j])
+		if di != dj {
+			return di > dj
+		}
+		return out[i].PID > out[j].PID
+	})
+	return out
 }
