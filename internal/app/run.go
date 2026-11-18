@@ -116,7 +116,7 @@ func NewRunner(ctx context.Context, cfg *config.Config) *Runner {
 
 func (r *Runner) probe(c *config.Config) {
 	go func() {
-		var res guard.ProbeResult
+		res := guard.ProbeResult{Started: time.Now()}
 		var v6 netwatch.IPResult
 		var err6 error = netwatch.ErrOffline
 		var wg sync.WaitGroup

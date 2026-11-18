@@ -51,3 +51,7 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   country sites see (`timezone_check: warn|off`); macOS and Linux.
 - Rule profiles ("Work: NL only", "Personal: NL, DE, FI"): allow + app_rules
   under a name, switched in the tray window, the panel or `zaslon profile NAME`.
+- Reconnect fixes: answers to checks started on the previous network or
+  before a sleep are ignored (they could release the apps unchecked); a new
+  check starts at once on a network change; a lost wake event no longer
+  leaves protection deaf to every check.

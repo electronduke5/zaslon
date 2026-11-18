@@ -63,6 +63,12 @@ type Route struct{ IP, Country, Via string }
 // Quiet: a routine hold that isn't worth a notification.
 func (r Reason) Quiet() bool { return r == NetChanged || r == Sleeping }
 
+// maxStaleDrops: stale answers dropped in a row before one is taken anyway.
+const maxStaleDrops = 3
+
+// lostWake: asleep for this long by the monotonic clock means the wake event was lost.
+const lostWake = 15 * time.Second
+
 // sleepGap: a step this late (wall clock) means the computer was asleep, even
 // if the OS didn't tell us.
 const sleepGap = 30 * time.Second
@@ -90,6 +96,9 @@ type ProbeResult struct {
 	// Routes: per app preset id, what its services' servers see. Missing means
 	// not checked or no answer, which is not a leak.
 	Routes map[string][]Route
+	// Started is when the check began; answers that began before the last
+	// network change or wake are stale. Zero: unknown (tests).
+	Started time.Time
 	// TimeZone is the system time zone at the time of the check.
 	TimeZone string
 	Err      error
@@ -156,9 +165,11 @@ type Guard struct {
 	tz           string
 	tzWarned     string
 	asleep       bool // between WillSleep and the wake
-	failedOnce   bool // the last check failed while we were online: one more try before "offline"
+	sleepAt      time.Time
+	staleBefore  time.Time // answers to checks started before this (a network change, a wake) are ignored
+	staleDrops   int       // stale answers dropped in a row
+	failedOnce   bool      // the last check failed while we were online: one more try before "offline"
 	routes       map[string][]Route
-	wokeAt       time.Time // probes started before this don't count
 
 	counters Counters
 	history  []Event
@@ -311,6 +322,12 @@ func (g *Guard) Step(now time.Time) {
 		if !g.asleep && now.Round(0).Sub(g.lastStep.Round(0)) > sleepGap {
 			g.wake(now, true)
 		}
+		// "Will sleep" without a wake (a lost event, a cancelled sleep): steps
+		// keep coming, so the computer is awake. The monotonic clock doesn't run
+		// while asleep, so this counts awake time only.
+		if g.asleep && now.Sub(g.sleepAt) > lostWake {
+			g.wake(now, false)
+		}
 	}
 	g.lastStep = now
 
@@ -330,6 +347,8 @@ func (g *Guard) Step(now time.Time) {
 		}
 		g.lastFP = fp
 		g.nextCheck = now // check the IP right away
+		g.staleBefore = now
+		g.probing = false // don't wait for the check made on the old network
 	}
 
 	if !g.pausedUntil.IsZero() && !g.paused(now) {
@@ -377,6 +396,7 @@ func (g *Guard) WillSleep(now time.Time) {
 	defer g.mu.Unlock()
 	defer g.publish(now)
 	g.asleep = true
+	g.sleepAt = now
 	g.probing = false // a check in flight was made before the sleep
 	if g.paused(now) {
 		return
@@ -401,7 +421,7 @@ func (g *Guard) Woke(now time.Time) {
 // us nothing, the apps already ran a moment, hold them now.
 func (g *Guard) wake(now time.Time, missed bool) {
 	g.asleep = false
-	g.wokeAt = now
+	g.staleBefore = now
 	g.probing = false
 	g.nextCheck = now
 	g.lastFP = g.d.Fingerprint() // the new network is the reason for this check already
@@ -423,9 +443,26 @@ func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	defer g.publish(now)
-	if g.asleep || (!g.wokeAt.IsZero() && g.probeStarted.Before(g.wokeAt)) {
-		return // made before the sleep: Step starts a fresh one
+	started := r.Started
+	if started.IsZero() {
+		started = g.probeStarted
 	}
+	if g.asleep {
+		return
+	}
+	if started.Before(g.staleBefore) && g.staleDrops < maxStaleDrops {
+		// Made on the previous network or before the sleep: it says nothing
+		// about now. If no newer check is running, Step starts one. A network
+		// that keeps changing would starve every check, so after a few drops in
+		// a row the answer is taken anyway: deciding beats hanging.
+		g.staleDrops++
+		if g.probeStarted.Before(g.staleBefore) {
+			g.probing = false
+			g.nextCheck = now
+		}
+		return
+	}
+	g.staleDrops = 0
 	g.probing = false
 	g.known = true
 
