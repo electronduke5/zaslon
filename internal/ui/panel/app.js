@@ -56,6 +56,9 @@ const L = {
     o_keep: "Не закрывать программы", o_keep_d: "Ждут замороженными, пока не вернётся разрешённый IP: несохранённое не пропадёт",
     o_polite: "Закрывать вежливо", o_polite_d: "Разморозить, чтобы программа сохранилась и вышла сама. На эти секунды у неё есть сеть с неразрешённым IP",
     close_now: "Закрыть программы сейчас",
+    profiles: "Профили", prof_d: "Набор правил под именем: например, «Работа: только NL» и «Личное: NL, DE, FI». Переключаются в один клик здесь и в окне у часов. Правки, сделанные в профиле, остаются в нём",
+    prof_ph: "Название профиля", prof_save: "Сохранить текущие правила", prof_save_as: "Сохранить как новый", prof_switch: "Включить", prof_active: "текущий",
+    prof_rules: "Правила профиля", prof_nocountries: "стран нет", prof_apprules: "правил программ",
     o_route: "Маршрут до ИИ-сервисов", o_route_d: "Спрашивать claude.ai, chatgpt.com и api.openai.com, какой адрес они видят. Ловит VPN, который пускает их мимо туннеля",
     o_grace: "Ждать разрешённый IP", o_grace_d: "Потом приложения закрываются", o_close: "Ждать закрытия", o_close_d: "Потом закрыть принудительно",
     o_interval: "Сверять IP раз в", o_interval_d: "Когда всё в порядке", o_agree: "Сервисов должны совпасть", o_agree_d: "Чтобы поверить IP",
@@ -120,6 +123,9 @@ const L = {
     o_keep: "Don't close the apps", o_keep_d: "They wait frozen until an allowed IP is back: nothing unsaved is lost",
     o_polite: "Close politely", o_polite_d: "Un-freeze so the app can save and quit on its own. For those seconds it has network access with a disallowed IP",
     close_now: "Close the apps now",
+    profiles: "Profiles", prof_d: "A named set of rules: say, “Work: NL only” and “Personal: NL, DE, FI”. Switch in one click here and in the tray window. Edits made in a profile stay with it",
+    prof_ph: "Profile name", prof_save: "Save the current rules", prof_save_as: "Save as new", prof_switch: "Switch", prof_active: "active",
+    prof_rules: "Profile rules", prof_nocountries: "no countries", prof_apprules: "app rules",
     o_route: "Route to AI services", o_route_d: "Ask claude.ai, chatgpt.com and api.openai.com which address they see. Catches a VPN that sends them around the tunnel",
     o_grace: "Wait for an allowed IP", o_grace_d: "Then the apps are closed", o_close: "Wait for apps to quit", o_close_d: "Then force them",
     o_interval: "Check the IP every", o_interval_d: "While all is well", o_agree: "Services must agree", o_agree_d: "To trust an IP",
@@ -319,7 +325,22 @@ function allowEditor(r, app = "") {
 }
 
 function allow() {
-  return `<div class="card pad">${allowEditor(S.allow)}</div>`;
+  return `${profilesCard()}<div class="card pad">${S.activeProfile ? `<div class="k">${t("prof_rules")}: <b>${esc(S.activeProfile)}</b></div>` : ""}${allowEditor(S.allow)}</div>`;
+}
+
+function profilesCard() {
+  const ps = S.profiles || [];
+  const rows = ps.map((p) => {
+    const sum = [(p.countries || []).join(", ") || t("prof_nocountries"), p.ips ? `${t("ips")}: ${p.ips}` : "", p.appRules ? `${t("prof_apprules")}: ${p.appRules}` : ""].filter(Boolean).join(" · ");
+    return `<div class="item"><div class="avatar">${svg("allow")}</div>
+      <div class="txt"><div class="name">${esc(p.name)}${p.active ? ` <span class="tag good">${t("prof_active")}</span>` : ""}</div><div class="sub">${esc(sum)}</div></div>
+      ${p.active ? "" : `<button class="btn small primary" data-op="profile_switch" data-value="${esc(p.name)}">${t("prof_switch")}</button>`}
+      <button class="btn small danger" data-op="profile_delete" data-value="${esc(p.name)}">${t("remove")}</button></div>`;
+  }).join("");
+  return `<h2>${t("profiles")}</h2><div class="card pad">
+    <div class="sub" style="margin-bottom:10px">${t("prof_d")}</div>
+    ${rows ? `<div class="list">${rows}</div>` : ""}
+    <div class="add" style="margin-top:10px"><input id="profName" maxlength="40" placeholder="${t("prof_ph")}"><button class="btn" id="profSave">${S.activeProfile ? t("prof_save_as") : t("prof_save")}</button></div></div>`;
 }
 
 function networks() {
@@ -531,7 +552,7 @@ function countryCode(v) {
 }
 
 document.addEventListener("click", async (e) => {
-  const el = e.target.closest("[data-op],[data-url],[data-go],[data-rule],[data-addcbtn],[data-addipbtn],[data-rename],#cAdd,#trustBtn");
+  const el = e.target.closest("[data-op],[data-url],[data-go],[data-rule],[data-addcbtn],[data-addipbtn],[data-rename],#cAdd,#trustBtn,#profSave");
   if (!el) return;
   e.preventDefault();
   if (el.dataset.url) return api("open_url", { value: el.dataset.url });
@@ -569,6 +590,11 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (el.id === "trustBtn") return api("trust_network", { value: document.getElementById("netName").value });
+  if (el.id === "profSave") {
+    const v = document.getElementById("profName").value.trim();
+    if (v && await api("profile_save", { value: v })) toast(t("saved"));
+    return;
+  }
   const d = el.dataset;
   if (d.op === "remove_rule" && openRule === d.app) openRule = null;
   await api(d.op, { app: d.app || "", value: d.value || "" });
@@ -590,7 +616,8 @@ document.addEventListener("keydown", (e) => {
   const el = e.target;
   const btn = el.dataset.addc !== undefined ? document.querySelector(`[data-addcbtn="${CSS.escape(el.dataset.addc)}"]`)
     : el.dataset.addip !== undefined ? document.querySelector(`[data-addipbtn="${CSS.escape(el.dataset.addip)}"]`)
-    : el.id === "netName" ? document.getElementById("trustBtn") : el.id === "cMatch" ? document.getElementById("cAdd") : null;
+    : el.id === "netName" ? document.getElementById("trustBtn") : el.id === "cMatch" ? document.getElementById("cAdd")
+    : el.id === "profName" ? document.getElementById("profSave") : null;
   if (btn) btn.click();
 });
 

@@ -12,16 +12,17 @@ import (
 var CommentLang = "ru"
 
 type tpl struct {
-	rules, trusted, dns string
+	rules, trusted, dns, profiles string
 	header, apps, appsList, custom, allow, ips, countries, ping,
 	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
 }
 
 var templates = map[string]tpl{
 	"ru": {
-		rules:   "# Свои правила для отдельных приложений вместо общих allow. Ключ - id из apps\n# или имя своего приложения. Пример:\n#   cursor:\n#     countries: [NL, DE, US]",
-		trusted: "# Доверенные сети: здесь приложения работают без проверки IP (дом, офис).\n# Сеть узнаётся по её роутеру. Проще добавлять из панели Zaslon: «Доверять этой сети».",
-		dns:     "# Утечка DNS (запросы к сайтам идут мимо VPN): warn - предупредить,\n# block - заморозить, как при чужом IP, off - не проверять.",
+		profiles: "# Профили правил: allow и app_rules под именем, переключаются в один клик.\n# Действуют правила выше; при переключении они сохраняются в активный профиль.",
+		rules:    "# Свои правила для отдельных приложений вместо общих allow. Ключ - id из apps\n# или имя своего приложения. Пример:\n#   cursor:\n#     countries: [NL, DE, US]",
+		trusted:  "# Доверенные сети: здесь приложения работают без проверки IP (дом, офис).\n# Сеть узнаётся по её роутеру. Проще добавлять из панели Zaslon: «Доверять этой сети».",
+		dns:      "# Утечка DNS (запросы к сайтам идут мимо VPN): warn - предупредить,\n# block - заморозить, как при чужом IP, off - не проверять.",
 		header: "# Zaslon - настройки. Сохраните файл, и Zaslon подхватит изменения сам, перезапуск не нужен.\n" +
 			"# Справка: https://github.com/ef1m03/kordon#настройки",
 		apps: "# Какие приложения защищать. Готовые: claude, chatgpt, codex, cursor, windsurf,\n" +
@@ -55,9 +56,10 @@ var templates = map[string]tpl{
 		notify:     "# Показывать уведомления.",
 	},
 	"en": {
-		rules:   "# Per-app rules instead of the shared allow list. The key is an id from apps\n# or a custom app's name. Example:\n#   cursor:\n#     countries: [NL, DE, US]",
-		trusted: "# Trusted networks: apps run here without the IP check (home, office).\n# A network is recognised by its router. Easier from the Zaslon panel: \"Trust this network\".",
-		dns:     "# DNS leaks (lookups bypass the VPN): warn - notify, block - freeze like a\n# foreign IP, off - don't check.",
+		profiles: "# Rule profiles: allow and app_rules under a name, switched in one click.\n# The rules above are in force; switching stores them into the active profile.",
+		rules:    "# Per-app rules instead of the shared allow list. The key is an id from apps\n# or a custom app's name. Example:\n#   cursor:\n#     countries: [NL, DE, US]",
+		trusted:  "# Trusted networks: apps run here without the IP check (home, office).\n# A network is recognised by its router. Easier from the Zaslon panel: \"Trust this network\".",
+		dns:      "# DNS leaks (lookups bypass the VPN): warn - notify, block - freeze like a\n# foreign IP, off - don't check.",
 		header: "# Zaslon settings. Save the file and Zaslon picks the changes up, no restart needed.\n" +
 			"# Docs: https://github.com/ef1m03/kordon/blob/main/README.en.md#settings",
 		apps: "# Which apps to protect. Built-in: claude, chatgpt, codex, cursor, windsurf,\n" +
@@ -162,6 +164,27 @@ func Render(c *Config) string {
 		fmt.Fprintf(&b, "\n  %s:\n    ips:%s\n    countries:%s", strconv.Quote(k), indent3(a.IPs), indent3(a.Countries))
 	}
 	b.WriteString("\n\n")
+	fmt.Fprintf(&b, "%s\nactive_profile: %s\nprofiles:", t.profiles, strconv.Quote(c.ActiveProfile))
+	if len(c.Profiles) == 0 {
+		b.WriteString(" []")
+	}
+	for _, p := range c.Profiles {
+		fmt.Fprintf(&b, "\n  - name: %s\n    allow:\n      ips:%s\n      countries:%s\n    app_rules:",
+			strconv.Quote(p.Name), indentN(p.Allow.IPs, 4), indentN(p.Allow.Countries, 4))
+		if len(p.AppRules) == 0 {
+			b.WriteString(" {}")
+		}
+		keys := make([]string, 0, len(p.AppRules))
+		for k := range p.AppRules {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			a := p.AppRules[k]
+			fmt.Fprintf(&b, "\n      %s:\n        ips:%s\n        countries:%s", strconv.Quote(k), indentN(a.IPs, 5), indentN(a.Countries, 5))
+		}
+	}
+	b.WriteString("\n\n")
 	fmt.Fprintf(&b, "%s\ntrusted_networks:", t.trusted)
 	if len(c.TrustedNetworks) == 0 {
 		b.WriteString(" []")
@@ -189,5 +212,18 @@ func Render(c *Config) string {
 	fmt.Fprintf(&b, "%s\nusage_ping: %s\n\n", t.ping, c.UsagePing)
 	fmt.Fprintf(&b, "%s\nlanguage: %s\n\n", t.lang, c.Language)
 	fmt.Fprintf(&b, "%s\nnotifications: %t\n", t.notify, c.Notifications)
+	return b.String()
+}
+
+// indentN renders a list nested n levels (two spaces each) deep.
+func indentN(xs []string, n int) string {
+	if len(xs) == 0 {
+		return " []"
+	}
+	pad := strings.Repeat("  ", n)
+	var b strings.Builder
+	for _, x := range xs {
+		fmt.Fprintf(&b, "\n%s- %s", pad, strconv.Quote(x))
+	}
 	return b.String()
 }

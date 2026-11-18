@@ -271,6 +271,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks), "splitRouting": snap.SplitRouting,
 		"timeZone": snap.TimeZone, "tzMismatch": snap.TZMismatch, "tzCountries": snap.TZCountries,
 		"netId": snap.NetID, "network": snap.Network, "trusted": trusted,
+		"profiles": profilesJSON(cfg), "activeProfile": cfg.ActiveProfile,
 		"apps": apps, "allow": ruleOf(cfg.Allow),
 		"settings": map[string]any{
 			"grace": int(cfg.Grace.D().Seconds()), "close_timeout": int(cfg.CloseTimeout.D().Seconds()),
@@ -352,6 +353,18 @@ func (s *Server) leaks() map[string]any {
 	s.leakMu.Lock()
 	defer s.leakMu.Unlock()
 	return map[string]any{"running": s.leakRunning, "report": s.leakReport}
+}
+
+// profilesJSON lists the profiles with a short summary of their rules.
+func profilesJSON(c *config.Config) []map[string]any {
+	out := []map[string]any{}
+	for _, p := range c.Profiles {
+		out = append(out, map[string]any{
+			"name": p.Name, "countries": p.Allow.Countries, "ips": len(p.Allow.IPs), "appRules": len(p.AppRules),
+			"active": p.Name == c.ActiveProfile,
+		})
+	}
+	return out
 }
 
 // routeLeaksJSON: app name -> countries the services saw (addresses stay out of the UI).
@@ -457,6 +470,21 @@ func (s *Server) apply(a action) error {
 		g.Update(now, func(c *config.Config) {
 			c.TrustedNetworks = slices.DeleteFunc(c.TrustedNetworks, func(n config.TrustedNetwork) bool { return n.ID == a.Value })
 		})
+	case "profile_switch", "profile_save", "profile_delete", "profile_rename":
+		var err error
+		g.Update(now, func(c *config.Config) {
+			switch a.Op {
+			case "profile_switch":
+				err = c.SwitchProfile(a.Value)
+			case "profile_save":
+				err = c.SaveProfile(a.Value)
+			case "profile_delete":
+				err = c.DeleteProfile(a.Value)
+			case "profile_rename":
+				err = c.RenameProfile(a.App, a.Value)
+			}
+		})
+		return err
 	case "rename_network":
 		g.Update(now, func(c *config.Config) {
 			for i := range c.TrustedNetworks {

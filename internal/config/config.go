@@ -62,6 +62,10 @@ type Config struct {
 	// The key is a preset id (cursor) or a custom app's name.
 	AppRules        map[string]Allow `yaml:"app_rules"`
 	TrustedNetworks []TrustedNetwork `yaml:"trusted_networks"`
+	// Profiles are named sets of allow + app_rules; ActiveProfile is the one
+	// whose rules are in force ("" if none).
+	Profiles      []Profile `yaml:"profiles"`
+	ActiveProfile string    `yaml:"active_profile"`
 
 	FreezeOnNetworkChange bool     `yaml:"freeze_on_network_change"`
 	BlockWhenOffline      bool     `yaml:"block_when_offline"`
@@ -181,6 +185,9 @@ func (c *Config) normalize() error {
 	default:
 		c.DNSCheck = "warn"
 	}
+	if err := c.normalizeProfiles(); err != nil {
+		return err
+	}
 	if c.TimezoneCheck != "off" {
 		c.TimezoneCheck = "warn"
 	}
@@ -244,6 +251,10 @@ func (c *Config) Clone() *Config {
 	n.AppRules = make(map[string]Allow, len(c.AppRules))
 	for k, a := range c.AppRules {
 		n.AppRules[k] = Allow{IPs: append([]string(nil), a.IPs...), Countries: append([]string(nil), a.Countries...)}
+	}
+	n.Profiles = make([]Profile, len(c.Profiles))
+	for i, p := range c.Profiles {
+		n.Profiles[i] = Profile{Name: p.Name, Allow: cloneAllow(p.Allow), AppRules: cloneRules(p.AppRules)}
 	}
 	return &n
 }

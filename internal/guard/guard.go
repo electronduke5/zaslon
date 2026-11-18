@@ -598,6 +598,9 @@ func (g *Guard) tzMismatch() bool {
 	if g.cfg.TimezoneCheck == "off" || g.trusted() || g.offline {
 		return false
 	}
+	if !g.splitRouting() && !g.cfg.Allow.Matches(g.ip, g.country) {
+		return false // the IP itself is the problem; the clock can wait
+	}
 	cc := g.siteCountry()
 	return tz.Mismatch(g.tz, cc)
 }

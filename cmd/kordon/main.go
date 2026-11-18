@@ -172,6 +172,8 @@ func cli(args []string) error {
 		return status()
 	case "allow":
 		return allow(cfg, args[1:])
+	case "profile":
+		return profileCmd(cfg, args[1:])
 	case "config":
 		fmt.Println(app.ConfigPath())
 		return nil
@@ -210,6 +212,9 @@ const usage = `Zaslon - kill switch for apps: freezes them when your network or 
   zaslon allow           allow the current IP
   zaslon allow 1.2.3.4   allow an IP or a subnet (1.2.3.0/24)
   zaslon allow NL        allow a country
+  zaslon profile         list rule profiles (* marks the active one)
+  zaslon profile NAME    switch to a profile
+  zaslon profile save NAME | delete NAME
   zaslon config          print the config file path
   zaslon autostart on|off
   zaslon panel           open the Zaslon panel
@@ -280,6 +285,40 @@ func allow(cfg *config.Config, args []string) error {
 		return err
 	}
 	fmt.Println("allowed:", what)
+	return nil
+}
+
+// profileCmd edits config.yaml; a running Zaslon picks the change up by itself.
+func profileCmd(cfg *config.Config, args []string) error {
+	var err error
+	switch {
+	case len(args) == 0:
+		if len(cfg.Profiles) == 0 {
+			fmt.Println("no profiles yet: zaslon profile save NAME stores the current rules")
+		}
+		for _, p := range cfg.Profiles {
+			mark := " "
+			if p.Name == cfg.ActiveProfile {
+				mark = "*"
+			}
+			fmt.Printf("%s %s  countries: %s  ips: %d  app rules: %d\n", mark, p.Name,
+				strings.Join(p.Allow.Countries, ","), len(p.Allow.IPs), len(p.AppRules))
+		}
+		return nil
+	case args[0] == "save" && len(args) > 1:
+		err = cfg.SaveProfile(strings.Join(args[1:], " "))
+	case args[0] == "delete" && len(args) > 1:
+		err = cfg.DeleteProfile(strings.Join(args[1:], " "))
+	default:
+		err = cfg.SwitchProfile(strings.Join(args, " "))
+	}
+	if err != nil {
+		return err
+	}
+	if err := config.Save(app.ConfigPath(), cfg); err != nil {
+		return err
+	}
+	fmt.Println("active profile:", cfg.ActiveProfile)
 	return nil
 }
 

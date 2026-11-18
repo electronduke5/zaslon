@@ -65,3 +65,12 @@ func TestTimeZoneFixedClearsWarning(t *testing.T) {
 		t.Fatal("warning stays after the zone was fixed")
 	}
 }
+
+func TestTimeZoneNotWarnedWhileIPNotAllowed(t *testing.T) {
+	h := okHarness(t)
+	h.step(0)
+	h.g.HandleProbe(h.now, ProbeResult{IP: "95.24.1.1", Country: "RU", Votes: 2, TimeZone: "Europe/Berlin"})
+	if h.g.Snapshot(h.now).TZMismatch || h.had(EvTimeZone) {
+		t.Fatal("time zone warned while the IP itself is not allowed")
+	}
+}

@@ -102,6 +102,9 @@ html.win .pop { background: none; }
 .chips { display: flex; gap: 6px; margin-top: 8px; }
 .chips button { flex: 1; height: 34px; border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 600; transition: background .2s, transform .25s var(--ease); }
 .chips button:hover { background: var(--surface-h); transform: translateY(-2px); }
+.chips.prof { flex-wrap: wrap; margin: 2px 0 10px; }
+.chips.prof button { flex: 1 1 auto; min-width: 0; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chips.prof button.on { background: var(--surface-h); box-shadow: 0 0 0 1px var(--edge) inset; cursor: default; transform: none; }
 .stack { display: grid; gap: 8px; margin-top: 14px; }
 .btn { height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 13.5px; background: var(--surface); transition: transform .25s var(--ease), background .25s, box-shadow .25s; width: 100%; }
 .btn:hover { transform: translateY(-2px); background: var(--surface-h); }
