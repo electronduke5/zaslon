@@ -352,7 +352,7 @@ func (s *Server) leaks() map[string]any {
 }
 
 func reasonKey(r guard.Reason) string {
-	return [...]string{"", "net", "ip", "offline", "v6", "unconf", "dns"}[r]
+	return [...]string{"", "net", "ip", "offline", "v6", "unconf", "dns", "net"}[r]
 }
 
 func eventKind(k guard.EventKind) string {

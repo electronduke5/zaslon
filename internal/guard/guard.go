@@ -51,7 +51,15 @@ const (
 	IPv6Leak            // IPv4 is fine, but there is a public IPv6 that isn't allowed
 	Unconfirmed         // services disagree about the IP, or too few answered
 	DNSLeak             // DNS lookups go out somewhere else than the VPN (dns_check: block)
+	Sleeping            // the computer slept: wait for a check made after the wake
 )
+
+// Quiet: a routine hold that isn't worth a notification.
+func (r Reason) Quiet() bool { return r == NetChanged || r == Sleeping }
+
+// sleepGap: a step this late (wall clock) means the computer was asleep, even
+// if the OS didn't tell us.
+const sleepGap = 30 * time.Second
 
 const (
 	// FastCheck is the re-check interval while something is wrong.
@@ -130,6 +138,8 @@ type Guard struct {
 	recovered    bool
 	lastStep     time.Time
 	dnsWarned    string
+	asleep       bool      // between WillSleep and the wake
+	wokeAt       time.Time // probes started before this don't count
 
 	counters Counters
 	history  []Event
@@ -204,7 +214,7 @@ func (g *Guard) setConfig(c *config.Config) []procs.Proc {
 				to.frozen[pid] = p
 			} else {
 				_ = g.d.Procs.Resume(p)
-				if gone.reason != NetChanged {
+				if !gone.reason.Quiet() {
 					resumed = append(resumed, p)
 				}
 			}
@@ -278,6 +288,10 @@ func (g *Guard) Step(now time.Time) {
 		if dt := now.Sub(g.lastStep).Seconds(); dt > 0 && dt < 5 && g.anyAlarm() {
 			g.counters.FrozenSeconds += dt
 		}
+		// Round(0) drops the monotonic reading: on macOS it stops while asleep.
+		if !g.asleep && now.Round(0).Sub(g.lastStep.Round(0)) > sleepGap {
+			g.wake(now, true)
+		}
 	}
 	g.lastStep = now
 
@@ -312,7 +326,7 @@ func (g *Guard) Step(now time.Time) {
 	}
 
 	for _, gr := range g.groups {
-		if gr.status == Suspect && now.Sub(gr.since) >= g.cfg.Grace.D() {
+		if gr.status == Suspect && !g.asleep && now.Sub(gr.since) >= g.cfg.Grace.D() {
 			g.toBlocked(now, gr)
 		}
 	}
@@ -320,11 +334,64 @@ func (g *Guard) Step(now time.Time) {
 	g.publish(now)
 }
 
+// WillSleep freezes the protected apps before the computer sleeps. On wake the
+// Wi-Fi often connects before the VPN, and the apps would get their first
+// requests out with the real address. They stay frozen until a check made after
+// the wake says the network is fine.
+func (g *Guard) WillSleep(now time.Time) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	defer g.publish(now)
+	g.asleep = true
+	g.probing = false // a check in flight was made before the sleep
+	if g.paused(now) {
+		return
+	}
+	for _, gr := range g.groups {
+		if gr.status == OK || gr.status == Starting {
+			g.toSuspect(now, gr, Sleeping)
+		}
+	}
+}
+
+// Woke is called when the OS reports the wake.
+func (g *Guard) Woke(now time.Time) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	defer g.publish(now)
+	g.wake(now, false)
+}
+
+// wake restarts the grace period (the sleep doesn't count) and asks for a fresh
+// check; results of checks started before now are ignored. missed: the OS told
+// us nothing, the apps already ran a moment, hold them now.
+func (g *Guard) wake(now time.Time, missed bool) {
+	g.asleep = false
+	g.wokeAt = now
+	g.probing = false
+	g.nextCheck = now
+	g.lastFP = g.d.Fingerprint() // the new network is the reason for this check already
+	if g.paused(now) {
+		return
+	}
+	for _, gr := range g.groups {
+		switch {
+		case gr.status == Suspect:
+			gr.since = now
+		case missed && (gr.status == OK || gr.status == Starting):
+			g.toSuspect(now, gr, Sleeping)
+		}
+	}
+}
+
 // HandleProbe takes the result of an IP check started by StartProbe.
 func (g *Guard) HandleProbe(now time.Time, r ProbeResult) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	defer g.publish(now)
+	if g.asleep || (!g.wokeAt.IsZero() && g.probeStarted.Before(g.wokeAt)) {
+		return // made before the sleep: Step starts a fresh one
+	}
 	g.probing = false
 	g.known = true
 
@@ -456,7 +523,7 @@ func (g *Guard) event(gr *group, kind EventKind, apps []string, notify bool) Eve
 func (g *Guard) toOK(now time.Time, gr *group) {
 	switch gr.status {
 	case Suspect:
-		if len(gr.frozen) > 0 && gr.reason != NetChanged {
+		if len(gr.frozen) > 0 && !gr.reason.Quiet() {
 			g.emit(now, g.event(gr, EvResumed, procs.AppNames(mapValues(gr.frozen)), true))
 		}
 	case Blocked:
@@ -476,7 +543,7 @@ func (g *Guard) toSuspect(now time.Time, gr *group, r Reason) {
 
 // announceFrozen tells about the freeze unless it's a routine network-change check.
 func (g *Guard) announceFrozen(now time.Time, gr *group) {
-	if gr.reason == NetChanged {
+	if gr.reason.Quiet() {
 		return
 	}
 	g.emit(now, g.event(gr, EvFrozen, procs.AppNames(mapValues(gr.frozen)), len(gr.frozen) > 0))
@@ -509,7 +576,7 @@ func (g *Guard) resumeAll() {
 // anyAlarm: apps are frozen because something is wrong (not the short freeze at start).
 func (g *Guard) anyAlarm() bool {
 	for _, gr := range g.groups {
-		if gr.status == Suspect && gr.reason != NetChanged && len(gr.frozen) > 0 {
+		if gr.status == Suspect && !gr.reason.Quiet() && len(gr.frozen) > 0 {
 			return true
 		}
 	}

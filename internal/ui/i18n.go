@@ -109,6 +109,8 @@ var msgs = map[string]map[string]string{
 		"reason.ip":         "IP не разрешён",
 		"reason.offline":    "нет интернета",
 		"reason.net":        "сеть изменилась",
+		"reason.sleep":      "компьютер спал",
+		"sleeping":          "Проверяю IP после сна…",
 		"cfg.error.t":       "Ошибка в настройках",
 		"cfg.error.b":       "%v. Работаю со старыми настройками.",
 		"panel":             "Открыть панель Zaslon…",
@@ -236,6 +238,8 @@ var msgs = map[string]map[string]string{
 		"reason.ip":         "IP not allowed",
 		"reason.offline":    "no internet",
 		"reason.net":        "network changed",
+		"reason.sleep":      "the computer slept",
+		"sleeping":          "Checking the IP after sleep…",
 		"cfg.error.t":       "Settings error",
 		"cfg.error.b":       "%v. Keeping the previous settings.",
 		"panel":             "Open Zaslon panel…",
@@ -361,6 +365,8 @@ func StatusLine(s guard.Snapshot) string {
 		switch s.Reason {
 		case guard.NetChanged:
 			return T("netchanged")
+		case guard.Sleeping:
+			return T("sleeping")
 		case guard.Offline:
 			return T("frozen.offline", Dur(s.GraceLeft))
 		case guard.IPv6Leak:
@@ -393,6 +399,8 @@ func reasonText(r guard.Reason) string {
 		return T("reason.offline")
 	case guard.NetChanged:
 		return T("reason.net")
+	case guard.Sleeping:
+		return T("reason.sleep")
 	case guard.IPv6Leak:
 		return T("reason.v6")
 	case guard.Unconfirmed:

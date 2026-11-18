@@ -10,6 +10,7 @@ import (
 	"github.com/ef1m03/kordon/internal/config"
 	"github.com/ef1m03/kordon/internal/guard"
 	"github.com/ef1m03/kordon/internal/netwatch"
+	"github.com/ef1m03/kordon/internal/power"
 	"github.com/ef1m03/kordon/internal/procs"
 )
 
@@ -145,6 +146,12 @@ func (r *Runner) Run() {
 			writeCrash(nil)
 		}
 	}()
+	if power.Watch(
+		func() { r.G.WillSleep(time.Now()); Logf("компьютер засыпает: программы на паузе до проверки IP") },
+		func() { r.G.Woke(time.Now()); Logf("компьютер проснулся: проверяю IP") },
+	) {
+		Logf("слежу за сном компьютера")
+	}
 	changes := netwatch.Changes(r.ctx)
 	last := time.Now()
 	r.G.Step(last)

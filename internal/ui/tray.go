@@ -544,7 +544,7 @@ func barText(s guard.Snapshot) string {
 	} else {
 		b.WriteString(s.IP)
 	}
-	if s.Status == guard.Suspect && s.Reason != guard.NetChanged && !s.Paused() {
+	if s.Status == guard.Suspect && !s.Reason.Quiet() && !s.Paused() {
 		b.WriteString(" · " + Dur(s.GraceLeft))
 	}
 	return b.String()
