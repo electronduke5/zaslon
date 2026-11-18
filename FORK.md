@@ -27,3 +27,18 @@ belong to Efimov Dev and are not used for this product.
 ```bash
 VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip
 ```
+
+## Added in Zaslon (re-implemented from Kordon's public changelog, no closed code used)
+
+- Helper processes are reaped: no zombies piling up on macOS.
+- If Zaslon crashes, the supervisor freezes the protected apps at once; the
+  restarted process releases them after the IP check (`crash-frozen.json`).
+- Apps are frozen before the computer sleeps and released only after a check
+  made on wake (IOKit on macOS, logind on Linux, clock jump everywhere).
+- A failed IP check is retried once before "offline" (slow DNS).
+- Terminal agents are frozen without their shell noticing (no "suspended",
+  no background job, no mouse escape codes in the prompt).
+- Apps are closed while still frozen; `close_politely: true` restores the old
+  SIGTERM + resume. `keep_frozen: true` never closes them. "Close the apps now".
+- Route check: claude.ai, api.anthropic.com, chatgpt.com, api.openai.com and
+  www.perplexity.ai are asked which address they see (`route_check`).
