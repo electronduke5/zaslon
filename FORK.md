@@ -43,3 +43,7 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   `close_politely: true` restores the old  SIGTERM + resume. "Close the apps now" closes them at once.
 - Route check: claude.ai, api.anthropic.com, chatgpt.com, api.openai.com and
   www.perplexity.ai are asked which address they see (`route_check`).
+- Split routing: AI apps are judged by what their own services see, so a VPN
+  that sends some IP services another way doesn't freeze them. Claude Code's
+  proxy from `~/.claude/settings.json` is checked too.
+- The DNS cache is flushed on a network change and again 3 s later.
