@@ -20,8 +20,8 @@ func TestAppRoot(t *testing.T) {
 func TestBundleOfInstalledApps(t *testing.T) {
 	c := New().(*osController)
 	for path, want := range map[string]string{
-		"/Applications/Visual Studio Code.app/Contents/MacOS/Electron": "com.microsoft.VSCode",
-		"/Applications/Steam.app/Contents/MacOS/steam_osx":             "com.valvesoftware.steam",
+		"/Applications/Visual Studio Code.app/Contents/MacOS/Electron":  "com.microsoft.VSCode",
+		"/Applications/Steam.app/Contents/MacOS/steam_osx":              "com.valvesoftware.steam",
 		"/System/Applications/Calculator.app/Contents/MacOS/Calculator": "com.apple.calculator",
 	} {
 		if _, err := os.Stat(appRoot(path)); err != nil {
