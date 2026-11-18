@@ -18,6 +18,7 @@ func Notify(title, body string) {
 }
 
 func OpenFile(path string) error { return Spawn(exec.Command("/usr/bin/open", "-t", path)) }
+func OpenDir(path string) error  { return Spawn(exec.Command("/usr/bin/open", path)) }
 func OpenURL(u string) error     { return Spawn(exec.Command("/usr/bin/open", u)) }
 func Reveal(path string) error   { return Spawn(exec.Command("/usr/bin/open", "-R", path)) }
 

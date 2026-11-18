@@ -279,8 +279,8 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 			"freeze_on_network_change": cfg.FreezeOnNetworkChange, "block_when_offline": cfg.BlockWhenOffline,
 			"check_ipv6": cfg.CheckIPv6, "dns_check": cfg.DNSCheck, "notifications": cfg.Notifications,
 			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely, "route_check": cfg.RouteCheck,
-			"timezone_check": cfg.TimezoneCheck,
-			"menubar":        cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
+			"timezone_check": cfg.TimezoneCheck, "chat_backup": cfg.ChatBackup,
+			"menubar": cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
 		},
 		"autostart":  app.AutostartEnabled(),
 		"stats":      map[string]any{"days": s.Stats.Last(14, now), "total": s.Stats.Total(), "session": snap.Counters},
@@ -511,6 +511,9 @@ func (s *Server) apply(a action) error {
 		return app.SetAutostart(a.Value == "on")
 	case "open_config":
 		return app.OpenFile(app.ConfigPath())
+	case "open_backup":
+		_ = os.MkdirAll(app.BackupDir(), 0o700)
+		return app.OpenDir(app.BackupDir())
 	case "open_log":
 		return app.OpenFile(app.LogPath())
 	case "report":
@@ -667,7 +670,7 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 		for k, dst := range map[string]*bool{
 			"freeze_on_network_change": &c.FreezeOnNetworkChange, "block_when_offline": &c.BlockWhenOffline,
 			"check_ipv6": &c.CheckIPv6, "notifications": &c.Notifications, "update_check": &c.UpdateCheck,
-			"keep_frozen": &c.KeepFrozen, "close_politely": &c.ClosePolitely, "route_check": &c.RouteCheck,
+			"keep_frozen": &c.KeepFrozen, "close_politely": &c.ClosePolitely, "route_check": &c.RouteCheck, "chat_backup": &c.ChatBackup,
 		} {
 			if v, ok := m[k].(bool); ok {
 				*dst = v

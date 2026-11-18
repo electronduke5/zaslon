@@ -84,7 +84,9 @@ type Config struct {
 	// RouteCheck asks the AI services themselves which address they see.
 	RouteCheck bool `yaml:"route_check"`
 	// TimezoneCheck: "warn" when the system time zone doesn't fit the IP's country, or "off".
-	TimezoneCheck string   `yaml:"timezone_check"`
+	TimezoneCheck string `yaml:"timezone_check"`
+	// ChatBackup copies Claude Code, Codex and Claude desktop chats hourly into chat-backup/.
+	ChatBackup    bool     `yaml:"chat_backup"`
 	DNSCheck      string   `yaml:"dns_check"`
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`
@@ -122,6 +124,7 @@ func Default() *Config {
 		CheckIPv6:             true,
 		RouteCheck:            true,
 		TimezoneCheck:         "warn",
+		ChatBackup:            true,
 		DNSCheck:              "warn",
 		IPv6Services:          append([]string(nil), DefaultIPv6Services...),
 		MenuBar:               "ip",

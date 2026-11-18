@@ -185,6 +185,8 @@ func cli(args []string) error {
 		}
 		os.Exit(code)
 		return nil
+	case "backup":
+		return backupCmd(args[1:])
 	case "config":
 		fmt.Println(app.ConfigPath())
 		return nil
@@ -228,6 +230,8 @@ const usage = `Zaslon - kill switch for apps: freezes them when your network or 
   zaslon profile         list rule profiles (* marks the active one)
   zaslon profile NAME    switch to a profile
   zaslon profile save NAME | delete NAME
+  zaslon backup          copy Claude Code / Codex / Claude desktop chats now
+  zaslon backup dir      print the backup folder
   zaslon config          print the config file path
   zaslon autostart on|off
   zaslon panel           open the Zaslon panel

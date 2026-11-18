@@ -41,6 +41,7 @@ $t.Item(1).AppendChild($x.CreateTextNode(` + q(body) + `)) > $null
 
 // GUI programs are started without hidden(): its SW_HIDE would hide their window too.
 func OpenFile(path string) error { return Spawn(exec.Command("notepad.exe", path)) }
+func OpenDir(path string) error  { return Spawn(exec.Command("explorer.exe", path)) }
 func OpenURL(u string) error {
 	return Spawn(exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", u))
 }

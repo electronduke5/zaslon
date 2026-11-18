@@ -248,6 +248,9 @@ func (r *Runner) Run() {
 	) {
 		Logf("слежу за сном компьютера")
 	}
+	if !r.readOnly {
+		go backupLoop(r.ctx, func() bool { return r.G.Snapshot(time.Now()).Config.ChatBackup })
+	}
 	changes := netwatch.Changes(r.ctx)
 	last := time.Now()
 	r.G.Step(last)

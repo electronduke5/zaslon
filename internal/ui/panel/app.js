@@ -66,6 +66,7 @@ const L = {
     o_lang: "Язык", lang_auto: "Как в системе", o_notify: "Уведомления",
     o_autostart: "Запускать при входе в систему", o_update: "Проверять обновления", o_update_d: "Несколько раз в день, ставятся только по клику", tg_t: "Уведомления в Telegram", tg_d: "Бот Zaslon напишет, когда VPN отвалится и программы встанут на паузу, и когда всё вернётся. Удобно, если Claude Code или другой агент работает без вас. Адреса в сообщения не попадают, только страна.", tg_on: "Подключено. Сообщения приходят в чат с ботом Zaslon.", tg_wait: "Откройте Telegram и нажмите «Старт» в боте Zaslon…", tg_link: "Подключить", tg_again: "Открыть ещё раз", tg_test: "Проверить", tg_off: "Отключить",
     o_ping: "Учитывать меня в счётчике пользователей", o_ping_d: "Раз в день - только версия и система. Без IP и без номера установки", on: "Да", off: "Нет",
+    o_backup: "Копия чатов", o_backup_d: "Раз в час сохранять чаты Claude Code, Codex и Claude desktop (Code, Cowork) у вас на диске, сжато. Удалённые чаты в копии остаются", open_backup: "Открыть копии чатов",
     open_config: "Открыть config.yaml", open_log: "Открыть журнал", report: "Сообщить о проблеме", sec: "с",
     update_avail: "Доступна версия", update_btn: "Обновить", saved: "Сохранено", whats_new: "Что нового в", all_changes: "Все версии", about_text: "Kill switch для приложений: замораживает выбранные программы, когда отваливается VPN или меняется IP. Открытый код, ничего не отправляет без вашего согласия.",
     made: "Сделано в Efimov Dev", github: "Исходный код Kordon 1.2.2 (GPL-3.0), на котором основан Zaslon", license: "Лицензия GPL-3.0", telegram: "Написать в Telegram",
@@ -133,6 +134,7 @@ const L = {
     o_lang: "Language", lang_auto: "System", o_notify: "Notifications",
     o_autostart: "Start at login", o_update: "Check for updates", o_update_d: "A few times a day, installed only when you click", tg_t: "Telegram alerts", tg_d: "The Zaslon bot writes when the VPN drops and apps are paused, and when it's back. Handy when Claude Code or another agent works without you. No addresses in the messages, only the country.", tg_on: "Connected. Messages go to your chat with the Zaslon bot.", tg_wait: "Open Telegram and press Start in the Zaslon bot…", tg_link: "Connect", tg_again: "Open again", tg_test: "Test", tg_off: "Disconnect",
     o_ping: "Count me among Zaslon's users", o_ping_d: "Once a day - just the version and the OS. No IP, no install id", on: "Yes", off: "No",
+    o_backup: "Chat backup", o_backup_d: "Hourly, keep a compressed copy of Claude Code, Codex and Claude desktop (Code, Cowork) chats on this computer. Deleted chats stay in the copy", open_backup: "Open chat backup",
     open_config: "Open config.yaml", open_log: "Open log", report: "Report a problem", sec: "s",
     update_avail: "Version available:", update_btn: "Update", saved: "Saved", whats_new: "What's new in", all_changes: "All versions", about_text: "A kill switch for apps: freezes the apps you choose when the VPN drops or your IP changes. Open source, sends nothing without your consent.",
     made: "Made by Efimov Dev", github: "Kordon 1.2.2 source (GPL-3.0) Zaslon is based on", license: "GPL-3.0 license", telegram: "Message on Telegram",
@@ -425,6 +427,7 @@ function settings() {
   </div>
   <h2>${t("g_system")}</h2><div class="card">
     <div class="set"><div class="txt"><b>${t("o_autostart")}</b></div><label class="switch"><input type="checkbox" id="autostart" ${S.autostart ? "checked" : ""}><span></span></label></div>
+    ${toggleSet("chat_backup", t("o_backup"), t("o_backup_d"), s.chat_backup)}
     ${S.updates ? toggleSet("update_check", t("o_update"), t("o_update_d"), s.update_check) : ""}
     ${!S.cloud ? "" : selSet("usage_ping", t("o_ping"), t("o_ping_d"), s.usage_ping === "on" ? "on" : "off", [["on", t("on")], ["off", t("off")]])}
   </div>
@@ -437,6 +440,7 @@ function settings() {
   <h2>${t("g_files")}</h2><div class="card pad" style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" data-op="open_config">${t("open_config")}</button>
     <button class="btn" data-op="open_log">${t("open_log")}</button>
+    <button class="btn" data-op="open_backup">${t("open_backup")}</button>
     <button class="btn" data-op="report">${t("report")}</button>
   </div>`;
 }

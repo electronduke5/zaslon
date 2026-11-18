@@ -62,3 +62,10 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   it starts. It begins frozen and runs only after the IP check; with a
   disallowed IP it freezes, and continues when the VPN is back. Exit code is
   the command's. Uses config.yaml read-only.
+- Chat backup (`chat_backup: true`): every hour the changed chats of Claude Code
+  (`~/.claude/projects`), Codex (`~/.codex/sessions`, `archived_sessions`) and
+  Claude desktop (Code tab session list, Cowork transcripts) are copied,
+  gzipped, into `chat-backup/` in the data folder. Chats deleted at the source
+  keep their copy; a file that shrank keeps its previous copy too. Local only;
+  chats of the Chat tab and of the websites live on the servers and are not
+  covered. `zaslon backup` runs it now, `zaslon backup dir` prints the folder.

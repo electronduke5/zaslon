@@ -12,6 +12,7 @@ func Notify(title, body string) {
 }
 
 func OpenFile(path string) error { return Spawn(exec.Command("xdg-open", path)) }
+func OpenDir(path string) error  { return Spawn(exec.Command("xdg-open", path)) }
 func OpenURL(u string) error     { return Spawn(exec.Command("xdg-open", u)) }
 func Reveal(path string) error   { return Spawn(exec.Command("xdg-open", filepath.Dir(path))) }
 

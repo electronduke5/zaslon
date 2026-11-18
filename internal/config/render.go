@@ -14,7 +14,7 @@ var CommentLang = "ru"
 type tpl struct {
 	rules, trusted, dns, profiles string
 	header, apps, appsList, custom, allow, ips, countries, ping,
-	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
+	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, backup, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
 }
 
 var templates = map[string]tpl{
@@ -44,6 +44,7 @@ var templates = map[string]tpl{
 		closeT:     "# Сколько ждать, пока приложение закроется само, прежде чем завершить принудительно.",
 		tzc:        "# Предупреждать, если часовой пояс компьютера не подходит к стране IP (warn или off).\n# Сайты видят пояс браузера: московское время при немецком IP выдаёт VPN.",
 		route:      "# Спрашивать сами ИИ-сервисы (claude.ai, chatgpt.com, api.openai.com...), какой адрес они видят.\n# Ловит VPN, которые пускают эти домены мимо туннеля. Раз в 15 секунд и после смены сети.",
+		backup:     "# Раз в час копировать чаты Claude Code, Codex и Claude desktop (Code, Cowork)\n# в папку chat-backup рядом с этим файлом, сжато. Удалённые чаты там остаются.",
 		keepFrozen: "# Не закрывать программы: держать замороженными, пока не вернётся разрешённый IP.\n# Несохранённое не пропадёт, но и работать они не будут.",
 		polite:     "# Закрывать вежливо: разморозить, чтобы программа сохранилась и вышла сама.\n# На это время у неё есть сеть с неразрешённым IP. По умолчанию закрывается прямо в заморозке.",
 		interval:   "# Как часто сверять внешний IP, когда всё в порядке (не меньше 3s).",
@@ -81,6 +82,7 @@ var templates = map[string]tpl{
 		closeT:     "# How long to wait for an app to quit on its own before force-closing it.",
 		tzc:        "# Warn when the computer's time zone doesn't fit the IP's country (warn or off).\n# Sites see the browser's time zone: Moscow time with a German IP gives the VPN away.",
 		route:      "# Ask the AI services themselves (claude.ai, chatgpt.com, api.openai.com...) which address they see.\n# Catches VPNs that send these domains around the tunnel. Every 15 seconds and after a network change.",
+		backup:     "# Copy Claude Code, Codex and Claude desktop (Code, Cowork) chats hourly\n# into the chat-backup folder next to this file, compressed. Deleted chats stay there.",
 		keepFrozen: "# Don't close the apps: keep them frozen until an allowed IP is back.\n# Nothing unsaved is lost, but they don't work either.",
 		polite:     "# Close politely: un-freeze so the app can save and quit on its own.\n# Meanwhile it has network access with a disallowed IP. By default apps are closed while frozen.",
 		interval:   "# How often to re-check the public IP while everything is fine (3s minimum).",
@@ -206,6 +208,7 @@ func Render(c *Config) string {
 	fmt.Fprintf(&b, "%s\nroute_check: %t\n\n", t.route, c.RouteCheck)
 	fmt.Fprintf(&b, "%s\ntimezone_check: %s\n\n", t.tzc, c.TimezoneCheck)
 	fmt.Fprintf(&b, "%s\ndns_check: %s\n\n", t.dns, c.DNSCheck)
+	fmt.Fprintf(&b, "%s\nchat_backup: %t\n\n", t.backup, c.ChatBackup)
 	fmt.Fprintf(&b, "%s\nipv6_services:%s\n\n", t.services6, list(c.IPv6Services))
 	fmt.Fprintf(&b, "%s\nmenubar: %s\n\n", t.menubar, c.MenuBar)
 	fmt.Fprintf(&b, "%s\nupdate_check: %t\n\n", t.update, c.UpdateCheck)
