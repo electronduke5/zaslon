@@ -110,6 +110,8 @@ p.hint.cathint { margin: 28px 0 0; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+/* Cards in a row never touch (profiles over the rules, a group over the next). */
+:not(.grid, .stats) > .card + .card { margin-top: 12px; }
 .pad { padding: 18px 20px; }
 
 /* status hero */
