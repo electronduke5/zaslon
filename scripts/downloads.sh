@@ -4,15 +4,15 @@
 #
 #   scripts/downloads.sh
 set -euo pipefail
-repo=ef1m03/kordon
+repo=electronduke5/zaslon
 
 echo "Скачивания по версиям"
-gh api "repos/$repo/releases" --paginate -q '.[] | [.tag_name, ([.assets[] | select(.name | test("^(Kordon|kordon)-")) | .download_count] | add // 0)] | @tsv' |
+gh api "repos/$repo/releases" --paginate -q '.[] | [.tag_name, ([.assets[] | select(.name | test("^(Zaslon|zaslon)-")) | .download_count] | add // 0)] | @tsv' |
   awk -F'\t' '{ printf "  %-8s %6d\n", $1, $2; total += $2 } END { printf "  %-8s %6d\n", "всего", total }'
 
 echo
 echo "По системам (все версии)"
-gh api "repos/$repo/releases" --paginate -q '.[].assets[] | select(.name | test("^(Kordon|kordon)-")) | [.name, .download_count] | @tsv' |
+gh api "repos/$repo/releases" --paginate -q '.[].assets[] | select(.name | test("^(Zaslon|zaslon)-")) | [.name, .download_count] | @tsv' |
   awk -F'\t' '
     { n = $1
       if (n ~ /macos/) k = "macOS"

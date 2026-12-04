@@ -20,7 +20,7 @@ func SystemLanguage() string { return langFromEnv() }
 
 func desktopFile() string {
 	base, _ := os.UserConfigDir()
-	return filepath.Join(base, "autostart", "kordon.desktop")
+	return filepath.Join(base, "autostart", "zaslon.desktop")
 }
 
 func AutostartEnabled() bool {

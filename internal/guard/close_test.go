@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/config"
+	"github.com/electronduke5/zaslon/internal/config"
 )
 
 func frozenHarness(t *testing.T) *harness {

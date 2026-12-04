@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/guard"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 type noProcs struct{}

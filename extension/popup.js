@@ -3,7 +3,7 @@ import { DEFAULT_SITES, clean } from "./sites.js";
 const ru = !navigator.language.startsWith("en");
 const T = ru ? {
   ok: "IP в порядке - ИИ-сайты работают", pause: "ИИ-сайты на паузе", none: "Zaslon не запущен",
-  noneNote: "Без приложения Zaslon 1.3 или новее вкладки не защищены. Запустите или обновите его - efimovdev.ru/kordon.",
+  noneNote: "Без приложения Zaslon 1.3 или новее вкладки не защищены. Запустите или обновите его - github.com/electronduke5/zaslon.",
   pauseNote: "Вернутся сами, как только VPN снова заработает.",
   sites: "Что ставить на паузу", fromApp: "Ещё из групп, включённых в Zaslon: ", extra: "Свои сайты блокируются на уровне сети; открытые вкладки с ними лучше перезагрузить.",
   rtcAbout: "Браузер может показать сайтам ваш настоящий адрес через WebRTC, даже когда весь остальной трафик идёт через VPN или прокси.",
@@ -14,7 +14,7 @@ const T = ru ? {
   fixed: "Готово: WebRTC больше не выдаёт адрес в обход прокси и VPN.",
 } : {
   ok: "IP is fine - AI sites work", pause: "AI sites are paused", none: "Zaslon isn't running",
-  noneNote: "Without the Zaslon app 1.3 or newer tabs aren't protected. Start or update it - efimovdev.ru/kordon.",
+  noneNote: "Without the Zaslon app 1.3 or newer tabs aren't protected. Start or update it - github.com/electronduke5/zaslon.",
   pauseNote: "They carry on by themselves once the VPN is back.",
   sites: "What to pause", fromApp: "Also from groups turned on in Zaslon: ", extra: "Your own sites are blocked at the network level; reload their open tabs.",
   rtcAbout: "A browser can show sites your real address through WebRTC even when all other traffic goes through the VPN or a proxy.",
@@ -117,7 +117,7 @@ $("rtcAbout").textContent = T.rtcAbout;
 $("rtcCheck").textContent = T.check;
 $("studio").addEventListener("click", (e) => {
   e.preventDefault();
-  chrome.tabs.create({ url: "https://efimovdev.ru/kordon/?utm_source=kordon&utm_medium=extension" });
+  chrome.tabs.create({ url: "https://github.com/electronduke5/zaslon" });
 });
 renderState().then(renderSites);
 renderFix();

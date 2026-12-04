@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 // ExtPort is where the Zaslon browser extension asks whether AI tabs must

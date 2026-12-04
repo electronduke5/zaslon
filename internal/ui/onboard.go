@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 // onboarding is the first setup on a fresh install, shown once in the tray

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/netwatch"
+	"github.com/electronduke5/zaslon/internal/netwatch"
 )
 
 // CloudURL is the service behind the user count and the Telegram alerts; its

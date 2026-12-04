@@ -7,9 +7,9 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/backup"
-	"github.com/ef1m03/kordon/internal/ui"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/backup"
+	"github.com/electronduke5/zaslon/internal/ui"
 )
 
 // zaslon backup: copy chats now, or print where the copies are.

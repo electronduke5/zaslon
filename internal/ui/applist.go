@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/appicon"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/appicon"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 // The Apps page lists first what matters on this computer: apps that are

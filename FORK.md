@@ -13,8 +13,9 @@ belong to Efimov Dev and are not used for this product.
   `~/.config/zaslon`), log `zaslon.log`, lock `zaslon.lock`, env `ZASLON_DIR`, so it
   can live next to an installed Kordon.
 - Browser extension port moved from 47833 to 47834 (extension updated to match).
-- No update checks: `internal/update.Repo` is empty. Set it at build time only to
-  the fork's own releases, never to `ef1m03/kordon` (those are closed-source).
+- Updates come from the fork's own releases (`internal/update.Repo` =
+  `electronduke5/zaslon`), never from `ef1m03/kordon` (those are closed-source).
+  Go module `github.com/electronduke5/zaslon`, command in `cmd/zaslon`.
 - No calls to the Efimov Dev service (user count, Telegram alerts). They turn on
   only if `ZASLON_CLOUD_URL` points to your own deployment of `server/kordon_cloud.py`;
   otherwise the panel hides those settings.
@@ -25,7 +26,7 @@ belong to Efimov Dev and are not used for this product.
 ## Build (macOS)
 
 ```bash
-VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip
+VERSION=1.3.0 bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip
 ```
 
 ## Added in Zaslon (re-implemented from Kordon's public changelog, no closed code used)

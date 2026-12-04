@@ -74,7 +74,7 @@ const L = {
     o_backup: "Копия чатов", o_backup_d: "Раз в час сохранять чаты Claude Code, Codex и Claude desktop (Code, Cowork) у вас на диске, сжато. Удалённые чаты в копии остаются", open_backup: "Открыть копии чатов",
     open_config: "Открыть config.yaml", open_log: "Открыть журнал", report: "Сообщить о проблеме", sec: "с",
     update_avail: "Доступна версия", update_btn: "Обновить", saved: "Сохранено", whats_new: "Что нового в", all_changes: "Все версии", about_text: "Kill switch для приложений: замораживает выбранные программы, когда отваливается VPN или меняется IP. Открытый код, ничего не отправляет без вашего согласия.",
-    made: "Сделано в Efimov Dev", github: "Исходный код Kordon 1.2.2 (GPL-3.0), на котором основан Zaslon", license: "Лицензия GPL-3.0", telegram: "Написать в Telegram",
+    made: "Сделано в Efimov Dev", repo: "Zaslon на GitHub", based_on: "Основан на Kordon 1.2.2 © Efimov Dev", github: "Исходный код Kordon 1.2.2 (GPL-3.0), на котором основан Zaslon", license: "Лицензия GPL-3.0", telegram: "Написать в Telegram",
     history_empty: "Пока ничего не случилось", paused_until: "Пауза до", paused_forever: "Пауза до перезапуска",
   },
   en: {
@@ -147,7 +147,7 @@ const L = {
     o_backup: "Chat backup", o_backup_d: "Hourly, keep a compressed copy of Claude Code, Codex and Claude desktop (Code, Cowork) chats on this computer. Deleted chats stay in the copy", open_backup: "Open chat backup",
     open_config: "Open config.yaml", open_log: "Open log", report: "Report a problem", sec: "s",
     update_avail: "Version available:", update_btn: "Update", saved: "Saved", whats_new: "What's new in", all_changes: "All versions", about_text: "A kill switch for apps: freezes the apps you choose when the VPN drops or your IP changes. Open source, sends nothing without your consent.",
-    made: "Made by Efimov Dev", github: "Kordon 1.2.2 source (GPL-3.0) Zaslon is based on", license: "GPL-3.0 license", telegram: "Message on Telegram",
+    made: "Made by Efimov Dev", repo: "Zaslon on GitHub", based_on: "Based on Kordon 1.2.2 © Efimov Dev", github: "Kordon 1.2.2 source (GPL-3.0) Zaslon is based on", license: "GPL-3.0 license", telegram: "Message on Telegram",
     history_empty: "Nothing has happened yet", paused_until: "Paused until", paused_forever: "Paused until restart",
   },
 };
@@ -485,8 +485,8 @@ function settings() {
 function about() {
   return `<div class="card about"><img src="icon.png" alt=""><div class="big">Zaslon ${esc(S.version)}</div>
     <p>${t("about_text")}</p>
-    <div class="links"><button class="btn" data-url="https://github.com/ef1m03/kordon/tree/e01c7c43">${t("github")}</button></div>
-    <p style="font-size:12px">© Efimov Dev · efimovdev.ru · ${t("license")}</p></div>
+    <div class="links"><button class="btn" data-url="https://github.com/electronduke5/zaslon">${t("repo")}</button><button class="btn" data-url="https://github.com/ef1m03/kordon/tree/e01c7c43">${t("github")}</button></div>
+    <p style="font-size:12px">${t("license")}. ${t("based_on")}</p></div>
   ${S.notes && S.notes.length ? `<h2>${t("whats_new")} ${esc(S.version)}</h2>
   <div class="card notes"><ul>${S.notes.map((n) => `<li><b>${esc(n.title)}</b>${n.text ? ` - ${esc(n.text)}` : ""}</li>`).join("")}</ul></div>` : ""}`;
 }

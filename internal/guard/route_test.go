@@ -3,8 +3,8 @@ package guard
 import (
 	"testing"
 
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 func routeProbe(h *harness, routes map[string][]Route) {

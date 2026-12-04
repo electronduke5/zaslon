@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
+	"github.com/electronduke5/zaslon/internal/app"
 )
 
 // popover drives `kordon popover`, the tray window. The process starts with the

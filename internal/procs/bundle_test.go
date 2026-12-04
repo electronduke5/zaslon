@@ -3,7 +3,7 @@ package procs
 import (
 	"testing"
 
-	"github.com/ef1m03/kordon/internal/config"
+	"github.com/electronduke5/zaslon/internal/config"
 )
 
 func classify(t *testing.T, p Proc, apps ...string) string {

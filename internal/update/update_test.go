@@ -25,6 +25,10 @@ func TestNewer(t *testing.T) {
 		{"dev", "9.9.9", false}, // dev builds don't nag
 		{"7fadfec", "1.0.0", false},
 		{"1.0.0", "garbage", false},
+		{"1.2.2-zaslon.21", "1.3.0", true}, // a local build sees the release
+		{"1.3.0-zaslon.2", "1.3.0", true},
+		{"1.3.0", "1.3.0-zaslon.2", false},
+		{"1.3.1-zaslon.1", "1.3.0", false},
 	}
 	for _, c := range cases {
 		if got := Newer(c.cur, c.latest); got != c.want {
@@ -36,9 +40,9 @@ func TestNewer(t *testing.T) {
 func TestAssetName(t *testing.T) {
 	for _, c := range [][3]string{
 		{"darwin", "arm64", "Zaslon-macos.zip"},
-		{"windows", "amd64", "kordon-windows-amd64.exe"},
-		{"windows", "arm64", "kordon-windows-arm64.exe"},
-		{"linux", "amd64", "kordon-linux-amd64.tar.gz"},
+		{"windows", "amd64", "zaslon-windows-amd64.exe"},
+		{"windows", "arm64", "zaslon-windows-arm64.exe"},
+		{"linux", "amd64", "zaslon-linux-amd64.tar.gz"},
 	} {
 		if got := AssetName(c[0], c[1]); got != c[2] {
 			t.Errorf("%s/%s -> %s", c[0], c[1], got)
@@ -47,8 +51,8 @@ func TestAssetName(t *testing.T) {
 }
 
 func TestSumFor(t *testing.T) {
-	sums := "aaa  Zaslon-macos.zip\nBBB  kordon-windows-amd64.exe\nccc *kordon-linux-amd64.tar.gz\n"
-	if sumFor(sums, "kordon-windows-amd64.exe") != "bbb" || sumFor(sums, "kordon-linux-amd64.tar.gz") != "ccc" {
+	sums := "aaa  Zaslon-macos.zip\nBBB  zaslon-windows-amd64.exe\nccc *zaslon-linux-amd64.tar.gz\n"
+	if sumFor(sums, "zaslon-windows-amd64.exe") != "bbb" || sumFor(sums, "zaslon-linux-amd64.tar.gz") != "ccc" {
 		t.Fatal("sum not found")
 	}
 	if sumFor(sums, "Zaslon-macos") != "" {

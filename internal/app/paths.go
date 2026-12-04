@@ -30,7 +30,8 @@ func StatePath() string  { return filepath.Join(Dir(), "state.json") }
 func LockPath() string   { return filepath.Join(Dir(), "zaslon.lock") }
 
 // Zaslon is a fork of Kordon 1.2.2 by Efimov Dev (GPL-3.0), detached from the
-// original's services: no update checks, no user count, no Telegram bot.
+// original's services: it updates from its own releases (electronduke5/zaslon),
+// and has no user count and no Telegram bot.
 const (
 	// RepoURL is the upstream source this fork is based on (GPL attribution).
 	RepoURL = "https://github.com/ef1m03/kordon/tree/e01c7c43"

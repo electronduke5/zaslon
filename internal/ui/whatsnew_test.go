@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/ef1m03/kordon/internal/app"
+	"github.com/electronduke5/zaslon/internal/app"
 )
 
 func TestWhatsNew(t *testing.T) {

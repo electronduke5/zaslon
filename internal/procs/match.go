@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ef1m03/kordon/internal/config"
+	"github.com/electronduke5/zaslon/internal/config"
 )
 
 // Proc is one running process.

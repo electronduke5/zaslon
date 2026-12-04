@@ -10,7 +10,7 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/ef1m03/kordon/internal/backup"
+	"github.com/electronduke5/zaslon/internal/backup"
 )
 
 // Chat backup: once an hour the protection process copies changed chats of

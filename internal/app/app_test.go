@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/guard"
 )
 
 func TestMask(t *testing.T) {

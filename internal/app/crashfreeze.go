@@ -5,9 +5,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/guard"
-	"github.com/ef1m03/kordon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/procs"
 )
 
 // When the guarded process dies, the supervisor freezes the protected apps at

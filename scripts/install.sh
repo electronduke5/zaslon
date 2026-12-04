@@ -1,14 +1,14 @@
 #!/bin/sh
-# Kordon installer for macOS and Linux.
+# Zaslon installer for macOS and Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/ef1m03/kordon/main/scripts/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/ef1m03/kordon/main/scripts/install.sh | sh -s uninstall
+#   curl -fsSL https://raw.githubusercontent.com/electronduke5/zaslon/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/electronduke5/zaslon/main/scripts/install.sh | sh -s uninstall
 #
 # On macOS the app is downloaded with curl, so it carries no quarantine flag and
 # Gatekeeper doesn't block it although it isn't notarized (that costs $99/year).
 set -eu
 
-REPO="ef1m03/kordon"
+REPO="electronduke5/zaslon"
 BASE="https://github.com/$REPO/releases/latest/download"
 ACTION="${1:-install}"
 
@@ -27,9 +27,15 @@ verify() {
   fi
 }
 
+AGENT="$HOME/Library/LaunchAgents/dev.local.zaslon.plist"
+
 stop_running() {
-  # Quitting through the menu would un-freeze apps; on update Kordon does it at its next start.
-  pkill -x kordon 2>/dev/null || true
+  # Quitting through the menu would un-freeze apps; on update Zaslon does it at its next start.
+  # The login item restarts Zaslon if it is just killed, so it is unloaded first.
+  if [ "$(uname -s)" = Darwin ] && [ -f "$AGENT" ]; then
+    launchctl bootout "gui/$(id -u)/dev.local.zaslon" 2>/dev/null || true
+  fi
+  pkill -x zaslon 2>/dev/null || true
   sleep 1
 }
 
@@ -38,31 +44,35 @@ mac() {
   [ -w "$dest" ] || dest="$HOME/Applications"
   if [ "$ACTION" = "uninstall" ]; then
     stop_running
-    rm -rf "$dest/Kordon.app" "$HOME/Applications/Kordon.app"
-    rm -f "$HOME/Library/LaunchAgents/dev.efimov.kordon.plist"
-    say "Kordon удалён. Настройки остались в ~/Library/Application Support/Kordon - удалите папку, если не нужны."
+    rm -rf "$dest/Zaslon.app" "$HOME/Applications/Zaslon.app"
+    rm -f "$AGENT"
+    say "Zaslon удалён. Настройки остались в ~/Library/Application Support/Zaslon - удалите папку, если не нужны."
     return
   fi
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  say "Скачиваю Kordon…"
-  curl -fsSL "$BASE/Kordon-macos.zip" -o "$tmp/Kordon.zip"
-  verify "$tmp/Kordon.zip" Kordon-macos.zip
+  say "Скачиваю Zaslon…"
+  curl -fsSL "$BASE/Zaslon-macos.zip" -o "$tmp/Zaslon.zip"
+  verify "$tmp/Zaslon.zip" Zaslon-macos.zip
   stop_running
   mkdir -p "$dest"
-  rm -rf "$dest/Kordon.app"
-  ditto -x -k "$tmp/Kordon.zip" "$dest"
-  xattr -dr com.apple.quarantine "$dest/Kordon.app" 2>/dev/null || true
-  open "$dest/Kordon.app"
-  say "Готово: Kordon в $dest и уже в строке меню (зелёная точка рядом с часами)."
+  rm -rf "$dest/Zaslon.app"
+  ditto -x -k "$tmp/Zaslon.zip" "$dest"
+  xattr -dr com.apple.quarantine "$dest/Zaslon.app" 2>/dev/null || true
+  if [ -f "$AGENT" ]; then
+    launchctl bootstrap "gui/$(id -u)" "$AGENT" 2>/dev/null || open "$dest/Zaslon.app"
+  else
+    open "$dest/Zaslon.app"
+  fi
+  say "Готово: Zaslon в $dest и уже в строке меню (зелёная точка рядом с часами)."
 }
 
 linux() {
   bin="$HOME/.local/bin"
   if [ "$ACTION" = "uninstall" ]; then
     stop_running
-    rm -f "$bin/kordon" "$HOME/.config/autostart/kordon.desktop"
-    say "Kordon удалён. Настройки остались в ~/.config/kordon."
+    rm -f "$bin/zaslon" "$HOME/.config/autostart/zaslon.desktop"
+    say "Zaslon удалён. Настройки остались в ~/.config/zaslon."
     return
   fi
   case "$(uname -m)" in
@@ -73,15 +83,15 @@ linux() {
   mkdir -p "$bin"
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  say "Скачиваю Kordon…"
-  curl -fsSL "$BASE/kordon-linux-$arch.tar.gz" -o "$tmp/kordon.tar.gz"
-  verify "$tmp/kordon.tar.gz" "kordon-linux-$arch.tar.gz"
+  say "Скачиваю Zaslon…"
+  curl -fsSL "$BASE/zaslon-linux-$arch.tar.gz" -o "$tmp/zaslon.tar.gz"
+  verify "$tmp/zaslon.tar.gz" "zaslon-linux-$arch.tar.gz"
   stop_running
-  tar -xzf "$tmp/kordon.tar.gz" -C "$bin" kordon
-  chmod +x "$bin/kordon"
-  "$bin/kordon" autostart on
-  nohup "$bin/kordon" >/dev/null 2>&1 &
-  say "Готово: $bin/kordon запущен и стартует при входе."
+  tar -xzf "$tmp/zaslon.tar.gz" -C "$bin" zaslon
+  chmod +x "$bin/zaslon"
+  "$bin/zaslon" autostart on
+  nohup "$bin/zaslon" >/dev/null 2>&1 &
+  say "Готово: $bin/zaslon запущен и стартует при входе."
 }
 
 case "$(uname -s)" in

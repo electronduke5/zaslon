@@ -21,15 +21,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/netwatch"
+	"github.com/electronduke5/zaslon/internal/netwatch"
 )
 
-// Repo is the GitHub "owner/name" whose releases this build updates from. It is
-// empty in the fork, so no update is ever looked up; set it at build time with
-// -ldflags "-X github.com/ef1m03/kordon/internal/update.Repo=owner/name"
-// once the fork publishes its own releases. Never point it at ef1m03/kordon:
+// Repo is the GitHub "owner/name" whose releases this build updates from
+// (Zaslon's own; a build can change it with
+// -ldflags "-X github.com/electronduke5/zaslon/internal/update.Repo=owner/name",
+// or turn updates off with an empty value). Never point it at ef1m03/kordon:
 // its releases are the closed-source Kordon.
-var Repo = ""
+var Repo = "electronduke5/zaslon"
 
 // ErrDisabled: this build has no release source.
 var ErrDisabled = errors.New("updates are disabled in this build")
@@ -56,28 +56,31 @@ func (r Release) asset(name string) string {
 	return ""
 }
 
-// parse turns "1.2.3" into numbers; anything else (a dev build) is not a version.
-func parse(v string) ([3]int, bool) {
-	var out [3]int
-	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
+// parse reads "1.3.0" or a local build's "1.2.2-zaslon.21" (the part after
+// "-" marks a build before that release).
+func parse(v string) (out [3]int, pre bool, ok bool) {
+	v = strings.TrimPrefix(v, "v")
+	if i := strings.IndexByte(v, '-'); i >= 0 {
+		v, pre = v[:i], true
+	}
+	parts := strings.Split(v, ".")
 	if len(parts) != 3 {
-		return out, false
+		return out, false, false
 	}
 	for i, p := range parts {
 		n, err := strconv.Atoi(p)
 		if err != nil || n < 0 {
-			return out, false
+			return out, false, false
 		}
 		out[i] = n
 	}
-	return out, true
+	return out, pre, true
 }
 
 // Newer reports whether latest is a later version than current.
-// Dev builds ("dev", a git hash) never get update offers.
 func Newer(current, latest string) bool {
-	c, ok1 := parse(current)
-	l, ok2 := parse(latest)
+	c, cpre, ok1 := parse(current)
+	l, lpre, ok2 := parse(latest)
 	if !ok1 || !ok2 {
 		return false
 	}
@@ -86,7 +89,7 @@ func Newer(current, latest string) bool {
 			return l[i] > c[i]
 		}
 	}
-	return false
+	return cpre && !lpre // 1.3.0 is newer than 1.3.0-zaslon.4
 }
 
 // AssetName is the release file for this OS and CPU.
@@ -95,9 +98,9 @@ func AssetName(goos, goarch string) string {
 	case "darwin":
 		return "Zaslon-macos.zip"
 	case "windows":
-		return "kordon-windows-" + goarch + ".exe"
+		return "zaslon-windows-" + goarch + ".exe"
 	}
-	return "kordon-linux-" + goarch + ".tar.gz"
+	return "zaslon-linux-" + goarch + ".tar.gz"
 }
 
 // Latest asks GitHub for the newest release.
@@ -224,7 +227,7 @@ func Install(ctx context.Context, r Release, progress Progress) (restart func() 
 		return nil, err
 	}
 	exe, _ = filepath.EvalSymlinks(exe)
-	dir, err := os.MkdirTemp("", "kordon-update-")
+	dir, err := os.MkdirTemp("", "zaslon-update-")
 	if err != nil {
 		return nil, err
 	}

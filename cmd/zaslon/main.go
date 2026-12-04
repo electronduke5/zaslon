@@ -1,13 +1,13 @@
 // Zaslon freezes chosen apps the moment your network or public IP changes,
 // and closes them if an allowed IP doesn't come back.
 //
-//	kordon                 start in the menu bar / tray
-//	kordon status          what's going on right now
-//	kordon allow [IP|CC]   allow the current IP, a given IP/subnet or a country
-//	kordon config          print the config path
-//	kordon autostart on|off
-//	kordon headless        run without a tray icon (servers, Linux without a tray)
-//	kordon version
+//	zaslon                 start in the menu bar / tray
+//	zaslon status          what's going on right now
+//	zaslon allow [IP|CC]   allow the current IP, a given IP/subnet or a country
+//	zaslon config          print the config path
+//	zaslon autostart on|off
+//	zaslon headless        run without a tray icon (servers, Linux without a tray)
+//	zaslon version
 package main
 
 import (
@@ -22,13 +22,13 @@ import (
 
 	"github.com/gofrs/flock"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/guard"
-	"github.com/ef1m03/kordon/internal/netwatch"
-	"github.com/ef1m03/kordon/internal/ui"
-	"github.com/ef1m03/kordon/internal/update"
-	"github.com/ef1m03/kordon/internal/window"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/netwatch"
+	"github.com/electronduke5/zaslon/internal/ui"
+	"github.com/electronduke5/zaslon/internal/update"
+	"github.com/electronduke5/zaslon/internal/window"
 )
 
 var version = "dev"
@@ -239,7 +239,7 @@ const usage = `Zaslon - kill switch for apps: freezes them when your network or 
   zaslon headless        run without a tray icon
   zaslon version
 
-https://github.com/ef1m03/kordon
+https://github.com/electronduke5/zaslon
 `
 
 func status() error {

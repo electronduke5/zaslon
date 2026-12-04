@@ -14,7 +14,7 @@ import (
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/ef1m03/kordon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/guard"
 )
 
 // Tone is the colour of the icon.

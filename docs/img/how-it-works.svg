@@ -20,7 +20,7 @@
   <g font-size="13.5" fill="#94a3b8">
     <text x="58" y="242">VPN включён, IP разрешён.</text>
     <text x="58" y="264">Claude работает как обычно,</text>
-    <text x="58" y="286">Kordon просто следит</text>
+    <text x="58" y="286">Zaslon просто следит</text>
     <text x="58" y="308">за сетью.</text>
   </g>
 
@@ -37,7 +37,7 @@
   <circle cx="408" cy="193" r="6" fill="#ea8a00"/>
   <text x="422" y="198" font-size="14" fill="#e2e8f0">🇷🇺 95.24.1.1 · 20 с</text>
   <g font-size="13.5" fill="#94a3b8">
-    <text x="388" y="242">За полсекунды Kordon ставит</text>
+    <text x="388" y="242">За полсекунды Zaslon ставит</text>
     <text x="388" y="264">Claude на паузу. Пока IP</text>
     <text x="388" y="286">не тот, программа стоит</text>
     <text x="388" y="308">и ничего не отправляет.</text>

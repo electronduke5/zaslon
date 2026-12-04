@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ef1m03/kordon/internal/ui"
+	"github.com/electronduke5/zaslon/internal/ui"
 )
 
 func main() {

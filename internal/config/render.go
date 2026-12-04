@@ -24,7 +24,7 @@ var templates = map[string]tpl{
 		trusted:  "# Доверенные сети: здесь приложения работают без проверки IP (дом, офис).\n# Сеть узнаётся по её роутеру. Проще добавлять из панели Zaslon: «Доверять этой сети».",
 		dns:      "# Утечка DNS (запросы к сайтам идут мимо VPN): warn - предупредить,\n# block - заморозить, как при чужом IP, off - не проверять.",
 		header: "# Zaslon - настройки. Сохраните файл, и Zaslon подхватит изменения сам, перезапуск не нужен.\n" +
-			"# Справка: https://github.com/ef1m03/kordon#настройки",
+			"# Справка: https://github.com/electronduke5/zaslon#настройки",
 		apps: "# Какие приложения защищать. Готовые: claude, chatgpt, codex, cursor, windsurf,\n" +
 			"# vscode, copilot, gemini, perplexity; работа: slack, zoom, figma, notion; фриланс: upwork;\n" +
 			"# криптобиржи: binance, tradingview; музыка, видео, игры: spotify, steam;\n" +
@@ -66,7 +66,7 @@ var templates = map[string]tpl{
 		trusted:  "# Trusted networks: apps run here without the IP check (home, office).\n# A network is recognised by its router. Easier from the Zaslon panel: \"Trust this network\".",
 		dns:      "# DNS leaks (lookups bypass the VPN): warn - notify, block - freeze like a\n# foreign IP, off - don't check.",
 		header: "# Zaslon settings. Save the file and Zaslon picks the changes up, no restart needed.\n" +
-			"# Docs: https://github.com/ef1m03/kordon/blob/main/README.en.md#settings",
+			"# Docs: https://github.com/electronduke5/zaslon/blob/main/README.en.md#settings",
 		apps: "# Which apps to protect. Built-in: claude, chatgpt, codex, cursor, windsurf,\n" +
 			"# vscode, copilot, gemini, perplexity; work: slack, zoom, figma, notion; freelance: upwork;\n" +
 			"# crypto: binance, tradingview; music, video, games: spotify, steam;\n" +

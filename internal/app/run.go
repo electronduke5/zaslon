@@ -9,12 +9,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/config"
-	"github.com/ef1m03/kordon/internal/guard"
-	"github.com/ef1m03/kordon/internal/netwatch"
-	"github.com/ef1m03/kordon/internal/power"
-	"github.com/ef1m03/kordon/internal/procs"
-	"github.com/ef1m03/kordon/internal/tz"
+	"github.com/electronduke5/zaslon/internal/config"
+	"github.com/electronduke5/zaslon/internal/guard"
+	"github.com/electronduke5/zaslon/internal/netwatch"
+	"github.com/electronduke5/zaslon/internal/power"
+	"github.com/electronduke5/zaslon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/tz"
 )
 
 const (

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ef1m03/kordon"
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/update"
+	"github.com/electronduke5/zaslon"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/update"
 )
 
 // UpdateInfo is what the tray window and the panel show about updates.

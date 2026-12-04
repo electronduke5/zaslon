@@ -9,7 +9,7 @@ import (
 	"syscall"
 )
 
-// bundleOf turns .../Zaslon.app/Contents/MacOS/kordon into .../Zaslon.app.
+// bundleOf turns .../Zaslon.app/Contents/MacOS/zaslon into .../Zaslon.app.
 func bundleOf(exe string) (string, error) {
 	b := filepath.Dir(filepath.Dir(filepath.Dir(exe)))
 	if !strings.HasSuffix(b, ".app") {
@@ -26,7 +26,7 @@ func replace(exe, zip, dir string) (func() error, error) {
 		return nil, err
 	}
 	parent := filepath.Dir(bundle)
-	stage, err := os.MkdirTemp(parent, ".kordon-new-")
+	stage, err := os.MkdirTemp(parent, ".zaslon-new-")
 	if err != nil {
 		return nil, fmt.Errorf("нет прав на запись в %s - обновите командой установки: %w", parent, err)
 	}
@@ -35,7 +35,7 @@ func replace(exe, zip, dir string) (func() error, error) {
 		return nil, fmt.Errorf("распаковка: %v %s", err, out)
 	}
 	fresh := filepath.Join(stage, "Zaslon.app")
-	if _, err := os.Stat(filepath.Join(fresh, "Contents", "MacOS", "kordon")); err != nil {
+	if _, err := os.Stat(filepath.Join(fresh, "Contents", "MacOS", "zaslon")); err != nil {
 		return nil, fmt.Errorf("в архиве нет Zaslon.app")
 	}
 	_ = exec.Command("/usr/bin/xattr", "-dr", "com.apple.quarantine", fresh).Run()
@@ -55,7 +55,7 @@ func replace(exe, zip, dir string) (func() error, error) {
 		// LaunchServices thinks Zaslon is running and `open` only "activates" it,
 		// so nothing would start. The new one waits for our lock if we overlap.
 		// Own session: launchd kills a job's whole process group when the job exits.
-		bin := filepath.Join(bundle, "Contents", "MacOS", "kordon")
+		bin := filepath.Join(bundle, "Contents", "MacOS", "zaslon")
 		cmd := exec.Command("/bin/sh", "-c", "sleep 1; exec "+shellQuote(bin)+" >/dev/null 2>&1")
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 		return cmd.Start()

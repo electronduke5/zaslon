@@ -8,9 +8,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ef1m03/kordon/internal/app"
-	"github.com/ef1m03/kordon/internal/procs"
-	"github.com/ef1m03/kordon/internal/ui"
+	"github.com/electronduke5/zaslon/internal/app"
+	"github.com/electronduke5/zaslon/internal/procs"
+	"github.com/electronduke5/zaslon/internal/ui"
 )
 
 const childEnv = "ZASLON_CHILD"
