@@ -285,7 +285,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 			"check_ipv6": cfg.CheckIPv6, "dns_check": cfg.DNSCheck, "notifications": cfg.Notifications,
 			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely, "route_check": cfg.RouteCheck,
 			"timezone_check": cfg.TimezoneCheck, "chat_backup": cfg.ChatBackup,
-			"menubar": cfg.MenuBar, "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
+			"menubar_dot": cfg.MenuShows("dot"), "menubar_flag": cfg.MenuShows("flag"), "menubar_ip": cfg.MenuShows("ip"), "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
 		},
 		"autostart":  app.AutostartEnabled(),
 		"stats":      map[string]any{"days": s.Stats.Last(14, now), "total": s.Stats.Total(), "session": snap.Counters},
@@ -693,8 +693,13 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 				*dst = v
 			}
 		}
+		for _, part := range config.MenuParts {
+			if v, ok := m["menubar_"+part].(bool); ok {
+				c.SetMenuPart(part, v)
+			}
+		}
 		for k, allowed := range map[string][]string{
-			"dns_check": {"warn", "block", "off"}, "menubar": {"ip", "country", "icon"}, "language": {"auto", "ru", "en"},
+			"dns_check": {"warn", "block", "off"}, "language": {"auto", "ru", "en"},
 			"usage_ping": {"ask", "on", "off"}, "timezone_check": {"warn", "off"},
 		} {
 			if v, ok := m[k].(string); ok {
@@ -705,8 +710,6 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 				switch k {
 				case "dns_check":
 					c.DNSCheck = v
-				case "menubar":
-					c.MenuBar = v
 				case "usage_ping":
 					c.UsagePing = v
 				case "language":

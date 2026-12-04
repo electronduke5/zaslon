@@ -89,3 +89,6 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   by bundle id or .app in Applications; command-line tools in the usual bin
   folders) and once-seen apps (`seen-apps.json`); the rest are under
   "Show all apps".
+- Menu bar parts switch on and off one by one: colored dot, flag, IP
+  (`menubar: dot,flag,ip`; old ip/country/icon values are converted). In the
+  tray menu, the panel's settings and config.yaml.

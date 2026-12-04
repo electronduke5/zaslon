@@ -49,7 +49,7 @@ type Tray struct {
 	mHistory                                *systray.MenuItem
 	hist                                    []*systray.MenuItem
 	mSettings, mLog, mAutostart             *systray.MenuItem
-	mBar, mBarIP, mBarCountry, mBarIcon     *systray.MenuItem
+	mBar, mBarDot, mBarFlag, mBarIP         *systray.MenuItem
 	mAbout, mStudio, mQuit                  *systray.MenuItem
 	mUpdate, mPanel, mTrust, mDNS, mReport  *systray.MenuItem
 	mOpen                                   *systray.MenuItem // "Open Zaslon": the tray window
@@ -171,9 +171,9 @@ func (t *Tray) onReady() {
 	t.mReport = item(T("report"))
 	t.mAutostart = itemCheck(T("autostart"), app.AutostartEnabled())
 	t.mBar = item(T("menubar"))
+	t.mBarDot = t.mBar.AddSubMenuItemCheckbox(T("menubar.dot"), "", false)
+	t.mBarFlag = t.mBar.AddSubMenuItemCheckbox(T("menubar.flag"), "", false)
 	t.mBarIP = t.mBar.AddSubMenuItemCheckbox(T("menubar.ip"), "", false)
-	t.mBarCountry = t.mBar.AddSubMenuItemCheckbox(T("menubar.country"), "", false)
-	t.mBarIcon = t.mBar.AddSubMenuItemCheckbox(T("menubar.icon"), "", false)
 	sep()
 	t.mAbout = item(T("about", t.Version))
 	t.mStudio = item(T("studio"))
@@ -214,8 +214,8 @@ func (t *Tray) loop() {
 	if t.mOpen != nil {
 		openClicks = t.mOpen.ClickedCh
 	}
-	setBar := func(v string) {
-		t.G.Update(time.Now(), func(c *config.Config) { c.MenuBar = v })
+	toggleBar := func(part string) {
+		t.G.Update(time.Now(), func(c *config.Config) { c.SetMenuPart(part, !c.MenuShows(part)) })
 	}
 	for {
 		select {
@@ -257,12 +257,12 @@ func (t *Tray) loop() {
 			if err := app.SetAutostart(on); err == nil {
 				setChecked(t.mAutostart, on)
 			}
+		case <-t.mBarDot.ClickedCh:
+			toggleBar("dot")
+		case <-t.mBarFlag.ClickedCh:
+			toggleBar("flag")
 		case <-t.mBarIP.ClickedCh:
-			setBar("ip")
-		case <-t.mBarCountry.ClickedCh:
-			setBar("country")
-		case <-t.mBarIcon.ClickedCh:
-			setBar("icon")
+			toggleBar("ip")
 		case <-t.mUpdate.ClickedCh:
 			if t.installUpdate() {
 				return
@@ -491,9 +491,9 @@ func (t *Tray) render(s guard.Snapshot, evs []guard.Event) {
 
 	// Autostart can also be switched from the CLI, so the tick is re-read every time.
 	setChecked(t.mAutostart, app.AutostartEnabled())
-	setChecked(t.mBarIP, cfg.MenuBar == "ip")
-	setChecked(t.mBarCountry, cfg.MenuBar == "country")
-	setChecked(t.mBarIcon, cfg.MenuBar == "icon")
+	setChecked(t.mBarDot, cfg.MenuShows("dot"))
+	setChecked(t.mBarFlag, cfg.MenuShows("flag"))
+	setChecked(t.mBarIP, cfg.MenuShows("ip"))
 
 	app.WriteState(app.State{
 		Status: statusName(s.Status), Line: StatusLine(s), IP: s.IP, Country: s.Country,
@@ -525,8 +525,9 @@ func allowedSummary(a config.Allow) string {
 
 // barText is what sits next to the icon in the macOS menu bar.
 func barText(s guard.Snapshot) string {
-	mode := s.Config.MenuBar
-	if mode == "icon" {
+	c := s.Config
+	flag, ip := c.MenuShows("flag"), c.MenuShows("ip")
+	if !flag && !ip {
 		return ""
 	}
 	if s.Offline {
@@ -535,33 +536,40 @@ func barText(s guard.Snapshot) string {
 	if s.IP == "" {
 		return "…"
 	}
-	var b strings.Builder
-	if f := Flag(s.Country); f != "" {
-		b.WriteString(f + " ")
+	var parts []string
+	if f := Flag(s.Country); flag && f != "" {
+		parts = append(parts, f)
+	} else if flag && !ip {
+		parts = append(parts, s.Country) // no flag for this country: its code
 	}
-	if mode == "country" {
-		b.WriteString(s.Country)
-	} else {
-		b.WriteString(s.IP)
+	if ip {
+		parts = append(parts, s.IP)
 	}
+	out := strings.Join(parts, " ")
 	if s.Status == guard.Suspect && !s.Reason.Quiet() && !s.Paused() {
-		b.WriteString(" · " + Dur(s.GraceLeft))
+		out += " · " + Dur(s.GraceLeft)
 	}
-	return b.String()
+	return out
 }
 
 func (t *Tray) setIcon(s guard.Snapshot) {
 	tone := ToneOf(s)
 	cc := s.Country
-	if s.Config.MenuBar == "icon" || s.Offline {
+	if !s.Config.MenuShows("flag") && !s.Config.MenuShows("ip") || s.Offline {
 		cc = ""
 	}
-	key := fmt.Sprint(tone, cc)
+	title := barText(s)
+	dot := s.Config.MenuShows("dot") || title == ""
+	key := fmt.Sprint(tone, cc, dot)
 	if runtime.GOOS == "darwin" {
 		if key != t.lastIcon {
-			systray.SetIcon(Dot(tone))
+			if dot {
+				systray.SetIcon(Dot(tone))
+			} else {
+				systray.SetIcon([]byte{0}) // not an image: the menu bar shows the text alone
+			}
 		}
-		systray.SetTitle(barText(s))
+		systray.SetTitle(title)
 	} else if key != t.lastIcon {
 		if runtime.GOOS == "windows" {
 			systray.SetIcon(ICO(Badge(tone, cc, 16), Badge(tone, cc, 32), Badge(tone, cc, 48)))
@@ -575,11 +583,11 @@ func (t *Tray) setIcon(s guard.Snapshot) {
 	if s.Status == guard.Starting && !s.Paused() {
 		tip = "Zaslon: " + T("starting")
 	}
-	if s.IP != "" && s.Config.MenuBar != "icon" {
-		if s.Config.MenuBar == "country" {
-			tip += "\n" + Country(s.Country)
-		} else {
+	if s.IP != "" {
+		if s.Config.MenuShows("ip") {
 			tip += "\n" + IPWithCountry(s.IP, s.Country)
+		} else if s.Config.MenuShows("flag") {
+			tip += "\n" + Country(s.Country)
 		}
 	}
 	systray.SetTooltip(tip)

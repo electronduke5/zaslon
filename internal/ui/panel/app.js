@@ -66,7 +66,7 @@ const L = {
     o_route: "Маршрут до ИИ-сервисов", o_route_d: "Спрашивать claude.ai, chatgpt.com и api.openai.com, какой адрес они видят. Ловит VPN, который пускает их мимо туннеля",
     o_grace: "Ждать разрешённый IP", o_grace_d: "Потом приложения закрываются", o_close: "Ждать закрытия", o_close_d: "Потом закрыть принудительно",
     o_interval: "Сверять IP раз в", o_interval_d: "Когда всё в порядке", o_agree: "Сервисов должны совпасть", o_agree_d: "Чтобы поверить IP",
-    o_menubar: "Рядом со значком", mb_ip: "Страна и IP", mb_country: "Только страна", mb_icon: "Ничего",
+    o_menubar: "В строке меню", mb_dot: "Точка в строке меню", mb_dot_d: "Зелёная, оранжевая или красная, по состоянию защиты", mb_flag: "Флаг в строке меню", mb_ip: "IP в строке меню", mb_ip_d: "Выключите на созвонах с показом экрана",
     o_lang: "Язык", lang_auto: "Как в системе", o_notify: "Уведомления",
     o_autostart: "Запускать при входе в систему", o_update: "Проверять обновления", o_update_d: "Несколько раз в день, ставятся только по клику", tg_t: "Уведомления в Telegram", tg_d: "Бот Zaslon напишет, когда VPN отвалится и программы встанут на паузу, и когда всё вернётся. Удобно, если Claude Code или другой агент работает без вас. Адреса в сообщения не попадают, только страна.", tg_on: "Подключено. Сообщения приходят в чат с ботом Zaslon.", tg_wait: "Откройте Telegram и нажмите «Старт» в боте Zaslon…", tg_link: "Подключить", tg_again: "Открыть ещё раз", tg_test: "Проверить", tg_off: "Отключить",
     o_ping: "Учитывать меня в счётчике пользователей", o_ping_d: "Раз в день - только версия и система. Без IP и без номера установки", on: "Да", off: "Нет",
@@ -138,7 +138,7 @@ const L = {
     o_route: "Route to AI services", o_route_d: "Ask claude.ai, chatgpt.com and api.openai.com which address they see. Catches a VPN that sends them around the tunnel",
     o_grace: "Wait for an allowed IP", o_grace_d: "Then the apps are closed", o_close: "Wait for apps to quit", o_close_d: "Then force them",
     o_interval: "Check the IP every", o_interval_d: "While all is well", o_agree: "Services must agree", o_agree_d: "To trust an IP",
-    o_menubar: "Next to the icon", mb_ip: "Country and IP", mb_country: "Country only", mb_icon: "Nothing",
+    o_menubar: "In the menu bar", mb_dot: "Dot in the menu bar", mb_dot_d: "Green, orange or red, by protection state", mb_flag: "Flag in the menu bar", mb_ip: "IP in the menu bar", mb_ip_d: "Turn off when sharing your screen",
     o_lang: "Language", lang_auto: "System", o_notify: "Notifications",
     o_autostart: "Start at login", o_update: "Check for updates", o_update_d: "A few times a day, installed only when you click", tg_t: "Telegram alerts", tg_d: "The Zaslon bot writes when the VPN drops and apps are paused, and when it's back. Handy when Claude Code or another agent works without you. No addresses in the messages, only the country.", tg_on: "Connected. Messages go to your chat with the Zaslon bot.", tg_wait: "Open Telegram and press Start in the Zaslon bot…", tg_link: "Connect", tg_again: "Open again", tg_test: "Test", tg_off: "Disconnect",
     o_ping: "Count me among Zaslon's users", o_ping_d: "Once a day - just the version and the OS. No IP, no install id", on: "Yes", off: "No",
@@ -448,7 +448,9 @@ function settings() {
     ${numSet("min_agree", t("o_agree"), t("o_agree_d"), s.min_agree, "")}
   </div>
   <h2>${t("g_iface")}</h2><div class="card">
-    ${selSet("menubar", t("o_menubar"), "", s.menubar, [["ip", t("mb_ip")], ["country", t("mb_country")], ["icon", t("mb_icon")]])}
+    ${toggleSet("menubar_dot", t("mb_dot"), t("mb_dot_d"), s.menubar_dot)}
+    ${toggleSet("menubar_flag", t("mb_flag"), "", s.menubar_flag)}
+    ${toggleSet("menubar_ip", t("mb_ip"), t("mb_ip_d"), s.menubar_ip)}
     ${selSet("language", t("o_lang"), "", s.language, [["auto", t("lang_auto")], ["ru", "Русский"], ["en", "English"]])}
     ${toggleSet("notifications", t("o_notify"), "", s.notifications)}
   </div>

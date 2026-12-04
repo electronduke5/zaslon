@@ -15,7 +15,7 @@ func TestRenderParseRoundTrip(t *testing.T) {
 		c.Allow.IPs = []string{"64.137.54.87", "10.0.0.0/8"}
 		c.Allow.Countries = []string{"NL", "DE"}
 		c.Grace = Duration(90 * time.Second)
-		c.MenuBar = "country"
+		c.MenuBar = "flag,ip"
 		c.AppRules = map[string]Allow{"cursor": {Countries: []string{"DE", "US"}}, "my app": {IPs: []string{"1.2.3.4"}}}
 		c.TrustedNetworks = []TrustedNetwork{{Name: "Дом", ID: "aa:bb:cc:dd:ee:ff"}}
 		c.DNSCheck = "block"

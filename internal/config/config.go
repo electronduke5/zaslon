@@ -131,7 +131,7 @@ func Default() *Config {
 		ChatBackup:            true,
 		DNSCheck:              "warn",
 		IPv6Services:          append([]string(nil), DefaultIPv6Services...),
-		MenuBar:               "ip",
+		MenuBar:               "dot,flag,ip",
 		UpdateCheck:           true,
 		UsagePing:             "ask",
 		Language:              "auto",
@@ -218,11 +218,7 @@ func (c *Config) normalize() error {
 		rules[strings.ToLower(strings.TrimSpace(k))] = a
 	}
 	c.AppRules = rules
-	switch c.MenuBar {
-	case "ip", "country", "icon":
-	default:
-		c.MenuBar = "ip"
-	}
+	c.MenuBar = normalizeMenuBar(c.MenuBar)
 	switch c.UsagePing {
 	case "ask", "on", "off":
 	default:
