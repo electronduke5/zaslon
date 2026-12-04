@@ -46,9 +46,17 @@ EOF
 codesign --force --deep --sign - "$APP"
 (cd dist && ditto -c -k --keepParent Zaslon.app Zaslon-macos.zip)
 
-# Disk image: the app next to a link to /Applications, so it's dragged across.
-mkdir -p build/mac/dmg
-ditto "$APP" build/mac/dmg/Zaslon.app
-ln -s /Applications build/mac/dmg/Applications
-hdiutil create -volname Zaslon -srcfolder build/mac/dmg -fs HFS+ -format UDZO -ov dist/Zaslon-macos.dmg >/dev/null
+# Disk image: the app next to a link to /Applications on a background with an arrow
+# (scripts/dmg). dmgbuild writes the window layout itself, without driving Finder.
+# The layout remembers the volume's mount path, so another "Zaslon" volume must not
+# be mounted: this one would land on "/Volumes/Zaslon 1" and lose its background.
+if [ -e /Volumes/Zaslon ]; then
+  echo "eject /Volumes/Zaslon first: the disk image is laid out at that path" >&2
+  exit 1
+fi
+[ -x build/dmgvenv/bin/dmgbuild ] || {
+  python3 -m venv build/dmgvenv
+  build/dmgvenv/bin/pip install -q --disable-pip-version-check dmgbuild==1.6.5
+}
+build/dmgvenv/bin/dmgbuild -s scripts/dmg/settings.py -D app="$APP" Zaslon dist/Zaslon-macos.dmg
 echo "built $APP ($VERSION)"
