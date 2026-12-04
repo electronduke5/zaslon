@@ -80,3 +80,8 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   sees its agent stopped (matters when the shell itself is protected, as in
   Orca or VS Code terminals).
 - The tray window shrinks back to its content (it could only grow before).
+- Live test of typing into a terminal agent after unfreeze (raw mode, mouse
+  reporting, keys typed while frozen; `ZASLON_JOB_TEST=1`). It also shows the
+  failure children-first resuming prevents: a shell resumed before its agent
+  reports "suspended" and keys stop reaching the agent. Every resume path now
+  goes children first (rule changes and unprotecting while frozen too).

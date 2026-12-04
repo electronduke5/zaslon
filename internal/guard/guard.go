@@ -237,18 +237,21 @@ func (g *Guard) setConfig(c *config.Config) []procs.Proc {
 	g.groups = groups
 	// Apps of a group that's gone move to the group that owns them now, so the
 	// next evaluation resumes them with the usual notice; anything left is resumed.
-	var resumed []procs.Proc
+	var resumed, release []procs.Proc
 	for _, gone := range old {
 		for pid, p := range gone.frozen {
 			if to := g.ownerOf(p); to != nil && to.status != OK {
 				to.frozen[pid] = p
 			} else {
-				_ = g.d.Procs.Resume(p)
+				release = append(release, p)
 				if !gone.reason.Quiet() {
 					resumed = append(resumed, p)
 				}
 			}
 		}
+	}
+	for _, p := range procs.ChildrenFirst(release) {
+		_ = g.d.Procs.Resume(p)
 	}
 	return resumed
 }
@@ -798,13 +801,17 @@ func (g *Guard) ownerOf(p procs.Proc) *group {
 
 // releaseUntargeted resumes frozen processes that no group claims any more.
 func (g *Guard) releaseUntargeted() {
+	var release []procs.Proc
 	for _, gr := range g.groups {
 		for pid, p := range gr.frozen {
 			if len(procs.Filter([]procs.Proc{p}, gr.tgts, g.d.Self)) == 0 {
-				_ = g.d.Procs.Resume(p)
+				release = append(release, p)
 				delete(gr.frozen, pid)
 			}
 		}
+	}
+	for _, p := range procs.ChildrenFirst(release) {
+		_ = g.d.Procs.Resume(p)
 	}
 }
 
