@@ -154,13 +154,18 @@ function updateCard() {
   return "";
 }
 
-// The signal: a barrier, raised while everything is fine and lowered while
-// the apps are paused or closed. When closing is pending a ring around it
-// counts the seconds down; when the apps stay paused it counts how long.
-const GATE = `<svg class="gate" viewBox="0 0 48 48" aria-hidden="true">
-  <rect class="post" x="11" y="25" width="8" height="15" rx="2"/><rect class="post" x="7" y="38" width="16" height="4" rx="2"/>
-  <g class="arm"><rect x="13" y="22.5" width="30" height="7" rx="3.5"/><rect class="stripe" x="24" y="22.5" width="5" height="7"/><rect class="stripe" x="34" y="22.5" width="5" height="7"/></g>
-  <circle class="post" cx="15" cy="26" r="4.5"/><circle class="hub" cx="15" cy="26" r="1.6"/></svg>`;
+// The signal: a shield with the state inside it (a check, pause bars, a
+// cross, a slash). When closing is pending a ring around it counts the
+// seconds down; when the apps stay paused it counts how long.
+const SHIELD = "M24 6.5l12.5 5v9.3c0 8-5.3 14.6-12.5 17.2-7.2-2.6-12.5-9.2-12.5-17.2v-9.3z";
+const MARK = {
+  ok: '<path class="mk draw" d="M18.5 23.5l4 4 7.5-8"/>',
+  starting: '<circle class="mk dot" cx="19" cy="23" r="1.6"/><circle class="mk dot" cx="24" cy="23" r="1.6"/><circle class="mk dot" cx="29" cy="23" r="1.6"/>',
+  frozen: '<path class="mk" d="M21 18.5v9M27 18.5v9"/>',
+  blocked: '<path class="mk" d="M19.5 18.5l9 9M28.5 18.5l-9 9"/>',
+  paused: '<path class="mk" d="M17.5 30l13-14"/>',
+};
+const glyph = (cls) => `<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path class="sh" d="${SHIELD}"/>${MARK[cls] || MARK.starting}</svg>`;
 const C = 226.2; // ring circumference, r = 36
 
 function clock(sec) {
@@ -176,7 +181,7 @@ function signal(cls) {
   const frozen = st === "frozen" && !S.paused;
   const countdown = frozen && S.reason !== "net" && !S.settings.keep_frozen;
   const grace = S.settings.grace || 20;
-  let ring = "", inner = GATE;
+  let ring = "", inner = glyph(cls);
   if (countdown) {
     const off = C * (1 - Math.max(0, S.graceLeft) / grace);
     ring = `<svg class="ring" viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="36"/><circle class="fg" cx="38" cy="38" r="36" style="stroke-dashoffset:${off.toFixed(1)}"/></svg>`;
@@ -186,8 +191,7 @@ function signal(cls) {
     ring = `<svg class="ring wait" viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="36"/><circle class="fg" cx="38" cy="38" r="36"/></svg>`;
     inner = `<span class="num ${S.pausedFor >= 600 ? "long" : ""}">${clock(S.pausedFor)}</span>`;
   }
-  const up = cls === "ok" || cls === "starting";
-  return `<div class="sig ${up ? "up" : ""}">${ring}${inner}</div>`;
+  return `<div class="sig">${ring}${inner}</div>`;
 }
 
 function hero() {

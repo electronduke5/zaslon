@@ -65,21 +65,23 @@ html.win .pop { background: none; }
 .ib:hover { background: var(--surface-h); transform: translateY(-1px); }
 .ib svg { width: 16px; height: 16px; }
 
-/* status: the signal (a barrier: raised - fine, down - paused, with a ring
-   that counts the seconds) next to the title, country and IP */
+/* status: the signal (a shield with the state inside, or a ring that counts
+   the seconds) next to the title, country and IP */
 .hero { padding: 6px 4px 4px; }
 .hrow { display: flex; align-items: center; gap: 16px; }
 .ok { --c: var(--ok); } .frozen, .starting { --c: var(--warn); } .blocked { --c: var(--bad); } .paused { --c: var(--gray); }
 .sig { position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
   background: var(--sig-bg); box-shadow: 0 0 0 1px var(--sig-ring) inset, 0 10px 30px -12px var(--c); color: var(--c); transition: box-shadow .5s var(--ease), color .5s var(--ease); }
 .sig::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 40%, var(--c), transparent 70%); opacity: .16; transition: background .5s; }
-.gate { width: 48px; height: 48px; position: relative; overflow: visible; }
-.gate .post { fill: currentColor; }
-.gate .hub { fill: var(--solid); }
-.gate .arm { transform-origin: 15px 26px; transition: transform .7s cubic-bezier(.5, 1.6, .4, 1); }
-.gate .arm rect { fill: currentColor; }
-.gate .arm .stripe { fill: var(--solid); }
-.sig.up .gate .arm { transform: rotate(-68deg); }
+.glyph { position: relative; width: 52px; height: 52px; }
+.glyph .sh { fill: color-mix(in srgb, currentColor 14%, transparent); stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.glyph .mk { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.glyph .dot { fill: currentColor; stroke: none; animation: blink 1.2s ease-in-out infinite; }
+.glyph .dot:nth-of-type(2) { animation-delay: .2s; } .glyph .dot:nth-of-type(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: .25; } }
+.glyph .draw { stroke-dasharray: 20; animation: draw .5s .1s var(--ease) both; }
+@keyframes draw { from { stroke-dashoffset: 20; } }
+@media (prefers-reduced-motion: reduce) { .glyph .draw, .glyph .dot, .ring.wait .fg { animation: none; } }
 .ring { position: absolute; inset: 0; width: 76px; height: 76px; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 4; }
 .ring .bg { stroke: var(--sig-ring); }
