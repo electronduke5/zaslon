@@ -91,6 +91,12 @@ function country(c) {
   return S.goos === "windows" ? `${esc(c.code)} · ${esc(c.name)}` : `${esc(c.flag)} ${esc(c.name)}`;
 }
 
+// The app's real icon when Zaslon found it, else its first letter on a colour.
+function av(a) {
+  return a.icon ? `<img class="av icon" src="/api/icon/${encodeURIComponent(a.id)}" alt="">`
+    : `<span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span>`;
+}
+
 function avatar(name) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -112,7 +118,7 @@ function onboardCard() {
   } else if (obAnswer === "no") {
     q = `<div class="note">${t("ob_off")}</div>`;
   }
-  const sug = (o.suggest || []).map((a) => `<button class="sug" data-op="toggle_app" data-app="${esc(a.id)}"><span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span>${esc(a.name)} <span>+</span></button>`).join("");
+  const sug = (o.suggest || []).map((a) => `<button class="sug" data-op="toggle_app" data-app="${esc(a.id)}">${av(a)}${esc(a.name)} <span>+</span></button>`).join("");
   return `<div class="upd ob"><div class="h"><span class="v">${t("ob_t")}</span></div>
     <div class="ob-ip">${t("ob_ip")} ${ip}</div>${q}
     ${sug ? `<div class="ob-l">${t("ob_apps")}</div><div class="apps">${sug}</div>` : ""}
@@ -241,7 +247,7 @@ function apps() {
   const chip = (a) => {
     const st = a.status === "frozen" ? "frozen" : a.status === "blocked" ? "blocked" : "ok";
     const label = st === "frozen" ? t("frozen") : st === "blocked" ? t("blocked") : t("running");
-    return `<div class="app ${st}"><span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span><span class="n">${esc(a.name)}</span><span class="s">${label}</span></div>`;
+    return `<div class="app ${st}">${av(a)}<span class="n">${esc(a.name)}</span><span class="s">${label}</span></div>`;
   };
   return `<div class="lbl">${frozen ? t("frozen_l") : t("protect")}</div><div class="apps">${run.map(chip).join("")}</div>`;
 }

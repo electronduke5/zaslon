@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/ef1m03/kordon/internal/app"
+	"github.com/ef1m03/kordon/internal/appicon"
 	"github.com/ef1m03/kordon/internal/procs"
 )
 
@@ -23,12 +24,15 @@ type appList struct {
 	at        time.Time
 	busy      bool
 	seen      map[string]bool
+	paths     map[string]string // preset id -> its .app, for the icon
+	ran       map[string]string // .apps seen in running processes
+	icons     map[string][]byte // rendered icons by .app path
 }
 
 func seenAppsPath() string { return filepath.Join(app.Dir(), "seen-apps.json") }
 
 func newAppList() *appList {
-	l := &appList{installed: map[string]bool{}, seen: map[string]bool{}}
+	l := &appList{installed: map[string]bool{}, seen: map[string]bool{}, paths: map[string]string{}, ran: map[string]string{}, icons: map[string][]byte{}}
 	if b, err := os.ReadFile(seenAppsPath()); err == nil {
 		var ids []string
 		if json.Unmarshal(b, &ids) == nil {
@@ -53,8 +57,12 @@ func (l *appList) refresh() {
 	go func() {
 		home, _ := os.UserHomeDir()
 		got := procs.InstalledAll(home)
+		paths := procs.AppPaths(home)
 		l.mu.Lock()
 		l.installed, l.at, l.busy = got, time.Now(), false
+		if paths != nil {
+			l.paths = paths
+		}
 		l.mu.Unlock()
 	}()
 }
@@ -87,4 +95,45 @@ func (l *appList) marks(running map[string]bool) (installed, seen map[string]boo
 		l.refresh()
 	}
 	return installed, seen
+}
+
+// noteRunning remembers the .app each running protected app lives in, so an
+// app outside the Applications folders gets its icon too.
+func (l *appList) noteRunning(ps []procs.Proc) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, p := range ps {
+		if b := procs.BundleOf(p.Path); b != "" && l.ran[p.AppID] == "" {
+			l.ran[p.AppID] = b
+		}
+	}
+}
+
+// iconPath is the .app whose icon stands for the app, "" if unknown.
+func (l *appList) iconPath(id string) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if p := l.paths[id]; p != "" {
+		return p
+	}
+	return l.ran[id]
+}
+
+// icon renders (once) the app's icon as a PNG.
+func (l *appList) icon(id string) []byte {
+	path := l.iconPath(id)
+	if path == "" {
+		return nil
+	}
+	l.mu.Lock()
+	b, ok := l.icons[path]
+	l.mu.Unlock()
+	if ok {
+		return b
+	}
+	b, _ = appicon.PNG(path, 128)
+	l.mu.Lock()
+	l.icons[path] = b
+	l.mu.Unlock()
+	return b
 }

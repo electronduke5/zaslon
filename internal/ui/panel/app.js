@@ -304,7 +304,8 @@ function appRow(a) {
     ? `<button class="btn small danger" data-op="remove_custom" data-app="${esc(a.id)}">${t("remove")}</button>`
     : `<label class="switch"><input type="checkbox" data-toggle="${esc(a.id)}" ${a.enabled ? "checked" : ""}><span></span></label>`;
   const meta = a.custom ? esc((a.match || []).join(", ")) : (a.enabled ? st : "");
-  return `<div class="item"><div class="avatar" style="${avatarStyle(a.name)}">${esc(a.name[0])}</div>
+  const av = a.icon ? `<img class="avatar icon" src="/api/icon/${encodeURIComponent(a.id)}" alt="">` : `<div class="avatar" style="${avatarStyle(a.name)}">${esc(a.name[0])}</div>`;
+  return `<div class="item">${av}
     <div><div class="name">${esc(a.name)}</div><div class="meta">${meta}</div></div>
     <div class="end">${a.custom ? st : ""}${rules}${toggle}</div></div>
     ${openRule === a.id && a.enabled ? ruleEditor(a) : ""}`;

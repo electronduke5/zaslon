@@ -106,6 +106,16 @@ func (s *Server) Start(ctx context.Context) error {
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/countries", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, countryList()) })
 	mux.HandleFunc("POST /api/do", s.do)
+	mux.HandleFunc("GET /api/icon/{id}", func(w http.ResponseWriter, r *http.Request) {
+		b := s.apps.icon(r.PathValue("id"))
+		if b == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+		_, _ = w.Write(b)
+	})
 
 	srv := &http.Server{Handler: s.guardRequest(mux), ReadHeaderTimeout: 5 * time.Second}
 	go func() {
@@ -191,6 +201,7 @@ type appJSON struct {
 	Browser bool      `json:"browser"`
 	Cat     string    `json:"cat,omitempty"`
 	Here    bool      `json:"here"` // installed, or seen running on this computer
+	Icon    bool      `json:"icon,omitempty"` // /api/icon/<id> has the app's real icon
 	Match   []string  `json:"match,omitempty"`
 	Enabled bool      `json:"enabled"`
 	Running bool      `json:"running"`
@@ -222,8 +233,9 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 	}
 	var apps []appJSON
 	installed, seen := s.apps.marks(running)
+	s.apps.noteRunning(snap.Running)
 	for _, p := range procs.Presets {
-		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Here: installed[p.ID] || seen[p.ID], Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name]}
+		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Here: installed[p.ID] || seen[p.ID], Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name], Icon: s.apps.iconPath(p.ID) != ""}
 		if r, ok := cfg.AppRules[p.ID]; ok {
 			rj := ruleOf(r)
 			a.Rule = &rj
