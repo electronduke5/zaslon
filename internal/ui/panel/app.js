@@ -323,13 +323,15 @@ function apps() {
     if (!list.length) return "";
     const all = list.every((a) => a.enabled) && (!c.sites.length || c.sitesOn);
     const btn = `<button class="btn small" data-op="${all ? "group_off" : "group_on"}" data-value="${esc(c.id)}">${t(all ? "cat_none" : "cat_all")}</button>`;
+    // The group's sites are the first row of the same card as its apps.
     const sites = c.sites.length ? `
-      <div class="card list"><div class="item"><div><div class="name">${t("cat_sites")}</div><div class="meta">${c.sites.map(esc).join(", ")}</div></div>
-      <div class="end"><label class="switch"><input type="checkbox" data-sites="${esc(c.id)}" ${c.sitesOn ? "checked" : ""}><span></span></label></div></div></div>` : "";
+      <div class="item sites"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></div>
+      <div><div class="name">${t("cat_sites")}</div><div class="meta">${c.sites.map(esc).join(", ")}</div></div>
+      <div class="end"><label class="switch"><input type="checkbox" data-sites="${esc(c.id)}" ${c.sitesOn ? "checked" : ""}><span></span></label></div></div>` : "";
     const hint = c.id !== "ai" && !hintDone ? `<p class="hint cathint">${t("cat_hint")}</p>` : "";
     if (c.id !== "ai") hintDone = true;
-    return `${hint}<div class="cathead"><h2>${t("cat_" + c.id)}</h2>${c.id === "ai" ? "" : btn}</div>${sites}
-    <div class="card list">${list.map(appRow).join("")}</div>`;
+    return `${hint}<div class="cathead"><h2>${t("cat_" + c.id)}</h2>${c.id === "ai" ? "" : btn}</div>
+    <div class="card list">${sites}${list.map(appRow).join("")}</div>`;
   }).join("");
   const more = hidden || showAll ? `<div class="showall"><button class="btn" id="showAll">${showAll ? t("show_less") : `${t("show_all")} · ${t("hidden_n")} ${hidden}`}</button>${showAll ? "" : `<p class="hint">${t("hidden_hint")}</p>`}</div>` : "";
   return `${cats}${more}

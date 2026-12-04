@@ -166,6 +166,8 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: v
 .item:first-child { border-top: 0; }
 .avatar { width: 34px; height: 34px; border-radius: 9px; background: var(--soft); display: grid; place-items: center; font-weight: 700; color: var(--muted); flex: none; }
 .item .name { font-weight: 600; }
+.item.sites .avatar svg { width: 18px; height: 18px; }
+.item.sites .meta { padding-right: 12px; }
 .item .meta { color: var(--muted); font-size: 13px; }
 .item .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .rule { padding: 4px 18px 16px 64px; }
