@@ -51,6 +51,7 @@ type Server struct {
 	leakRunning bool
 	leakReport  *app.LeakReport
 	first       *onboarding
+	apps        *appList
 	token       string
 	addr        string
 }
@@ -90,6 +91,7 @@ func (s *Server) Start(ctx context.Context) error {
 	}
 	s.token = hex.EncodeToString(b)
 	s.news = newWhatsNew(s.Version)
+	s.apps = newAppList()
 	s.first = newOnboarding()
 	s.addr = ln.Addr().String()
 	info, _ := json.Marshal(PanelInfo{URL: "http://" + s.addr + "/", Token: s.token})
@@ -188,6 +190,7 @@ type appJSON struct {
 	Custom  bool      `json:"custom"`
 	Browser bool      `json:"browser"`
 	Cat     string    `json:"cat,omitempty"`
+	Here    bool      `json:"here"` // installed, or seen running on this computer
 	Match   []string  `json:"match,omitempty"`
 	Enabled bool      `json:"enabled"`
 	Running bool      `json:"running"`
@@ -218,8 +221,9 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 		}
 	}
 	var apps []appJSON
+	installed, seen := s.apps.marks(running)
 	for _, p := range procs.Presets {
-		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name]}
+		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Here: installed[p.ID] || seen[p.ID], Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name]}
 		if r, ok := cfg.AppRules[p.ID]; ok {
 			rj := ruleOf(r)
 			a.Rule = &rj

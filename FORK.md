@@ -85,3 +85,7 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   failure children-first resuming prevents: a shell resumed before its agent
   reports "suspended" and keys stop reaching the agent. Every resume path now
   goes children first (rule changes and unprotecting while frozen too).
+- Short app list: the Apps page shows protected, running, installed (macOS:
+  by bundle id or .app in Applications; command-line tools in the usual bin
+  folders) and once-seen apps (`seen-apps.json`); the rest are under
+  "Show all apps".
