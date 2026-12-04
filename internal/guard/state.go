@@ -76,6 +76,7 @@ type Snapshot struct {
 	Checking        bool
 	AllowedNow      bool          // the shared rules allow the current network
 	GraceLeft       time.Duration // shortest time until apps are closed
+	PausedFor       time.Duration // longest time a group has been frozen (or closed) so far
 	PausedUntil     time.Time     // zero if not paused
 	Running         []procs.Proc  // protected apps' processes right now
 	Frozen          int
@@ -113,6 +114,9 @@ func (g *Guard) snapshot(now time.Time) Snapshot {
 		gs := GroupState{Key: gr.key, Apps: gr.names(), Status: gr.status, Reason: gr.reason, Frozen: len(gr.frozen)}
 		if gr.status == Suspect {
 			gs.GraceLeft = max(0, g.cfg.Grace.D()-now.Sub(gr.since))
+		}
+		if (gr.status == Suspect || gr.status == Blocked) && !gr.since.IsZero() {
+			s.PausedFor = max(s.PausedFor, now.Sub(gr.since))
 		}
 		gs.Running = procs.AppNames(gr.running)
 		s.Running = append(s.Running, gr.running...)

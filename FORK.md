@@ -92,3 +92,9 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
 - Menu bar parts switch on and off one by one: colored dot, flag, IP
   (`menubar: dot,flag,ip`; old ip/country/icon values are converted). In the
   tray menu, the panel's settings and config.yaml.
+- Light and dark theme (`theme: system|light|dark`, in the panel's settings):
+  the panel and the tray window follow it, on macOS the tray window's blur too.
+- Tray window redesign: a barrier signal (raised while fine, lowered while
+  paused or closed). When closing is pending a ring around it counts the
+  seconds down; when apps stay paused with no deadline it shows how long they
+  have been paused. Protected apps are rows with their state on the right.

@@ -94,7 +94,7 @@ function country(c) {
 function avatar(name) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return `background:hsl(${h} 60% 50% / .2);color:hsl(${h} 70% 62%)`;
+  return `--h:${h}`;
 }
 
 let obAnswer = "", obPing = false;
@@ -154,17 +154,51 @@ function updateCard() {
   return "";
 }
 
+// The signal: a barrier, raised while everything is fine and lowered while
+// the apps are paused or closed. When closing is pending a ring around it
+// counts the seconds down; when the apps stay paused it counts how long.
+const GATE = `<svg class="gate" viewBox="0 0 48 48" aria-hidden="true">
+  <rect class="post" x="11" y="25" width="8" height="15" rx="2"/><rect class="post" x="7" y="38" width="16" height="4" rx="2"/>
+  <g class="arm"><rect x="13" y="22.5" width="30" height="7" rx="3.5"/><rect class="stripe" x="24" y="22.5" width="5" height="7"/><rect class="stripe" x="34" y="22.5" width="5" height="7"/></g>
+  <circle class="post" cx="15" cy="26" r="4.5"/><circle class="hub" cx="15" cy="26" r="1.6"/></svg>`;
+const C = 226.2; // ring circumference, r = 36
+
+function clock(sec) {
+  sec = Math.max(0, sec | 0);
+  if (sec < 60) return `${sec}<small>${t("s")}</small>`;
+  const m = Math.floor(sec / 60), h = Math.floor(m / 60);
+  if (h) return `${h}:${String(m % 60).padStart(2, "0")}`;
+  return `${m}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+function signal(cls) {
+  const st = S.status;
+  const frozen = st === "frozen" && !S.paused;
+  const countdown = frozen && S.reason !== "net" && !S.settings.keep_frozen;
+  const grace = S.settings.grace || 20;
+  let ring = "", inner = GATE;
+  if (countdown) {
+    const off = C * (1 - Math.max(0, S.graceLeft) / grace);
+    ring = `<svg class="ring" viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="36"/><circle class="fg" cx="38" cy="38" r="36" style="stroke-dashoffset:${off.toFixed(1)}"/></svg>`;
+    inner = `<span class="num">${clock(S.graceLeft)}</span>`;
+  } else if (frozen && S.pausedFor > 0) {
+    // Paused with no deadline: a ticking dashed ring and the time so far.
+    ring = `<svg class="ring wait" viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="36"/><circle class="fg" cx="38" cy="38" r="36"/></svg>`;
+    inner = `<span class="num ${S.pausedFor >= 600 ? "long" : ""}">${clock(S.pausedFor)}</span>`;
+  }
+  const up = cls === "ok" || cls === "starting";
+  return `<div class="sig ${up ? "up" : ""}">${ring}${inner}</div>`;
+}
+
 function hero() {
   const st = S.status;
-  let title = t("h_" + st);
-  if (S.paused) title += " " + (S.pausedUntil === "forever" ? t("paused_forever") : `${t("paused_until")} ${esc(S.pausedUntil)}`);
-  const countdown = st === "frozen" && S.reason !== "net" && !S.paused && !S.settings.keep_frozen;
-  const grace = S.settings.grace || 20;
-  const ring = countdown
-    ? `<div class="ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="26"/><circle class="fg" cx="29" cy="29" r="26" style="stroke-dashoffset:${(163.4 * (1 - Math.max(0, S.graceLeft) / grace)).toFixed(1)}"/></svg><span>${S.graceLeft}<small>${t("sec")}</small></span></div>`
-    : "";
+  const title = S.paused ? t("h_paused") : t("h_" + st);
+  const cls = S.paused ? "paused" : st;
   const ipText = S.offline ? t("offline") : S.ip || t("checking");
-  const where = S.country ? `${country(S.country)} · ${S.allowedNow ? t("allowed") : t("not_allowed")}` : "&nbsp;";
+  let where = "";
+  if (S.paused) where = `<i></i><span>${S.pausedUntil === "forever" ? t("paused_forever") : `${t("paused_until")} ${esc(S.pausedUntil)}`}</span>`;
+  else if (S.country) where = `<i></i><span>${country(S.country)}, ${S.allowedNow ? t("allowed") : `<b class="no">${t("not_allowed")}</b>`}</span>`;
+  const countdown = st === "frozen" && S.reason !== "net" && !S.paused && !S.settings.keep_frozen;
   const tags = [];
   if (countdown && S.reasonText) tags.push(`<span class="tag">${esc(S.reasonText)}</span>`);
   if (S.network) tags.push(`<span class="tag good">${t("trusted")}: ${esc(S.network)}</span>`);
@@ -178,11 +212,10 @@ function hero() {
   else if (S.others && S.others.length) tags.push(`<span class="tag warn">${t("others")}</span>`);
   const leaks = Object.keys(S.routeLeaks || {});
   if (leaks.length) tags.push(`<span class="tag warn">${t("route_leak")}: ${leaks.map(esc).join(", ")}</span>`);
-  const cls = S.paused ? "paused" : st;
-  return `<div class="hero ${cls}">${ring}
-    <div class="st"><span class="dot"></span>${title}</div>
-    <div class="country">${where}</div>
-    <div class="ip ${ipText.length > 16 ? "small" : ""}">${esc(ipText)}</div>
+  return `<div class="hero ${cls}"><div class="hrow">${signal(cls)}
+    <div class="hx"><div class="ttl">${title}</div>
+    ${where ? `<div class="where">${where}</div>` : ""}
+    <div class="ip ${ipText.length > 16 ? "small" : ""}">${esc(ipText)}</div></div></div>
     ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}</div>`;
 }
 
@@ -203,8 +236,8 @@ function apps() {
   }
   const chip = (a) => {
     const st = a.status === "frozen" ? "frozen" : a.status === "blocked" ? "blocked" : "ok";
-    const label = st === "frozen" ? "❄ " + t("frozen") : st === "blocked" ? t("blocked") : t("running");
-    return `<span class="app ${st}"><span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span>${esc(a.name)} <span class="s">${label}</span></span>`;
+    const label = st === "frozen" ? t("frozen") : st === "blocked" ? t("blocked") : t("running");
+    return `<div class="app ${st}"><span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span><span class="n">${esc(a.name)}</span><span class="s">${label}</span></div>`;
   };
   return `<div class="lbl">${frozen ? t("frozen_l") : t("protect")}</div><div class="apps">${run.map(chip).join("")}</div>`;
 }
@@ -263,8 +296,21 @@ async function refresh() {
     if (!r.ok) return;
     S = await r.json();
     document.documentElement.lang = S.lang;
+    theme(S.settings?.theme);
     render();
   } catch (_) { /* Zaslon is restarting */ }
+}
+
+// The theme setting: "system" follows macOS/Windows, light or dark fixes it
+// for the page and, on macOS, for the window's blur.
+let lastTheme = null;
+function theme(v) {
+  v = v === "light" || v === "dark" ? v : "system";
+  if (v === lastTheme) return;
+  lastTheme = v;
+  if (v === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = v;
+  native({ op: "theme", value: v });
 }
 
 let toastTimer;

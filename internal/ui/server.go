@@ -270,7 +270,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, map[string]any{
 		"lang": Lang, "goos": runtime.GOOS, "version": s.Version, "studioUrl": app.StudioURL, "cloud": app.CloudEnabled(), "updates": kupdate.Repo != "",
 		"status": panelStatus(snap), "statusText": StatusLine(snap), "reason": reasonKey(snap.Reason), "reasonText": reasonText(snap.Reason),
-		"graceLeft": int(snap.GraceLeft.Seconds()), "paused": snap.Paused(), "pausedUntil": pausedUntil,
+		"graceLeft": int(snap.GraceLeft.Seconds()), "pausedFor": int(snap.PausedFor.Seconds()), "paused": snap.Paused(), "pausedUntil": pausedUntil,
 		"ip": snap.IP, "country": countryOf(snap.Country), "ip6": snap.IP6, "country6": countryOf(snap.Country6),
 		"others": snap.Others, "offline": snap.Offline, "allowedNow": snap.AllowedNow,
 		"dns": snap.DNS, "dnsCountry": countryOf(snap.DNSCountry), "dnsLeak": snap.DNSLeak, "routeLeaks": routeLeaksJSON(snap.RouteLeaks), "splitRouting": snap.SplitRouting,
@@ -285,7 +285,7 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 			"check_ipv6": cfg.CheckIPv6, "dns_check": cfg.DNSCheck, "notifications": cfg.Notifications,
 			"keep_frozen": cfg.KeepFrozen, "close_politely": cfg.ClosePolitely, "route_check": cfg.RouteCheck,
 			"timezone_check": cfg.TimezoneCheck, "chat_backup": cfg.ChatBackup,
-			"menubar_dot": cfg.MenuShows("dot"), "menubar_flag": cfg.MenuShows("flag"), "menubar_ip": cfg.MenuShows("ip"), "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
+			"theme": cfg.Theme, "menubar_dot": cfg.MenuShows("dot"), "menubar_flag": cfg.MenuShows("flag"), "menubar_ip": cfg.MenuShows("ip"), "update_check": cfg.UpdateCheck, "language": cfg.Language, "usage_ping": cfg.UsagePing,
 		},
 		"autostart":  app.AutostartEnabled(),
 		"stats":      map[string]any{"days": s.Stats.Last(14, now), "total": s.Stats.Total(), "session": snap.Counters},
@@ -699,7 +699,7 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 			}
 		}
 		for k, allowed := range map[string][]string{
-			"dns_check": {"warn", "block", "off"}, "language": {"auto", "ru", "en"},
+			"dns_check": {"warn", "block", "off"}, "theme": {"system", "light", "dark"}, "language": {"auto", "ru", "en"},
 			"usage_ping": {"ask", "on", "off"}, "timezone_check": {"warn", "off"},
 		} {
 			if v, ok := m[k].(string); ok {
@@ -710,6 +710,8 @@ func (s *Server) settings(now time.Time, raw json.RawMessage) error {
 				switch k {
 				case "dns_check":
 					c.DNSCheck = v
+				case "theme":
+					c.Theme = v
 				case "usage_ping":
 					c.UsagePing = v
 				case "language":

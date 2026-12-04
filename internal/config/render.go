@@ -14,7 +14,7 @@ var CommentLang = "ru"
 type tpl struct {
 	rules, trusted, dns, profiles string
 	header, apps, appsList, custom, allow, ips, countries, ping,
-	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, backup, sites, interval, services, agree, ipv6, services6, menubar, update, lang, notify string
+	freeze, offline, grace, closeT, keepFrozen, polite, route, tzc, backup, sites, interval, services, agree, ipv6, services6, menubar, theme, update, lang, notify string
 }
 
 var templates = map[string]tpl{
@@ -55,6 +55,7 @@ var templates = map[string]tpl{
 		agree:      "# Сколько сервисов должны назвать один и тот же IP, чтобы ему поверить.\n# Если хоть один называет другой адрес - это похоже на утечку, приложения не разморозятся.",
 		ipv6:       "# Проверять и внешний IPv6. Многие VPN заворачивают только IPv4, а по IPv6\n# программы продолжают ходить напрямую с вашим настоящим адресом.",
 		services6:  "# Откуда узнавать внешний IPv6.",
+		theme:      "# Оформление окна у часов и панели: system - как в системе, light - светлое, dark - тёмное.",
 		menubar:    "# Что показывать в строке меню, через запятую: dot - цветная точка, flag - флаг страны,\n# ip - адрес. Например dot,flag - без IP (удобно на созвонах с показом экрана).",
 		lang:       "# Язык: auto, ru, en.",
 		notify:     "# Показывать уведомления.",
@@ -96,6 +97,7 @@ var templates = map[string]tpl{
 		agree:      "# How many services must report the same IP to trust it.\n# If any one reports a different address it looks like a leak, and apps stay frozen.",
 		ipv6:       "# Check the public IPv6 too. Many VPNs only tunnel IPv4, and apps keep\n# going out over IPv6 with your real address.",
 		services6:  "# Where to get the public IPv6 from.",
+		theme:      "# Look of the tray window and the panel: system - follow the OS, light, dark.",
 		menubar:    "# What to show in the menu bar, comma-separated: dot - the colored dot, flag - the\n# country flag, ip - the address. E.g. dot,flag - no IP (handy when sharing your screen).",
 		lang:       "# Language: auto, ru, en.",
 		notify:     "# Show notifications.",
@@ -218,6 +220,7 @@ func Render(c *Config) string {
 	fmt.Fprintf(&b, "%s\nchat_backup: %t\n\n", t.backup, c.ChatBackup)
 	fmt.Fprintf(&b, "%s\nipv6_services:%s\n\n", t.services6, list(c.IPv6Services))
 	fmt.Fprintf(&b, "%s\nmenubar: %s\n\n", t.menubar, c.MenuBar)
+	fmt.Fprintf(&b, "%s\ntheme: %s\n\n", t.theme, c.Theme)
 	fmt.Fprintf(&b, "%s\nupdate_check: %t\n\n", t.update, c.UpdateCheck)
 	fmt.Fprintf(&b, "%s\nusage_ping: %s\n\n", t.ping, c.UsagePing)
 	fmt.Fprintf(&b, "%s\nlanguage: %s\n\n", t.lang, c.Language)

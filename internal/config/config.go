@@ -94,6 +94,7 @@ type Config struct {
 	DNSCheck      string   `yaml:"dns_check"`
 	IPv6Services  []string `yaml:"ipv6_services"`
 	MenuBar       string   `yaml:"menubar"`
+	Theme         string   `yaml:"theme"` // system, light or dark: the tray window and the panel
 	UpdateCheck   bool     `yaml:"update_check"`
 	UsagePing     string   `yaml:"usage_ping"` // ask, on, off: count me among Zaslon's users (anonymous)
 	Language      string   `yaml:"language"`
@@ -132,6 +133,7 @@ func Default() *Config {
 		DNSCheck:              "warn",
 		IPv6Services:          append([]string(nil), DefaultIPv6Services...),
 		MenuBar:               "dot,flag,ip",
+		Theme:                 "system",
 		UpdateCheck:           true,
 		UsagePing:             "ask",
 		Language:              "auto",
@@ -219,6 +221,11 @@ func (c *Config) normalize() error {
 	}
 	c.AppRules = rules
 	c.MenuBar = normalizeMenuBar(c.MenuBar)
+	switch c.Theme {
+	case "light", "dark":
+	default:
+		c.Theme = "system"
+	}
 	switch c.UsagePing {
 	case "ask", "on", "off":
 	default:

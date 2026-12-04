@@ -114,6 +114,13 @@ static const CGFloat popWidth = 340;
 	NSString *op = msg.body[@"op"];
 	if ([op isEqualToString:@"hide"]) {
 		[self hide];
+	} else if ([op isEqualToString:@"theme"]) {
+		// The blur under the page follows the window's appearance: match the chosen theme.
+		NSString *v = msg.body[@"value"];
+		NSAppearance *a = nil; // system
+		if ([v isEqualToString:@"light"]) a = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+		else if ([v isEqualToString:@"dark"]) a = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+		self.panel.appearance = a;
 	} else if ([op isEqualToString:@"resize"]) {
 		CGFloat h = [msg.body[@"height"] doubleValue];
 		if (h < 120 || h > 1100 || fabs(h - self.height) < 1) return;
