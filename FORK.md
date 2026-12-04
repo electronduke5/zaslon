@@ -26,7 +26,7 @@ belong to Efimov Dev and are not used for this product.
 ## Build (macOS)
 
 ```bash
-VERSION=1.3.0 bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip
+VERSION=1.3.0 bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-macos.zip, dist/Zaslon-macos.dmg
 ```
 
 ## Added in Zaslon (re-implemented from Kordon's public changelog, no closed code used)

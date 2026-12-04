@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds dist/Zaslon.app (Apple Silicon + Intel) and dist/Zaslon-macos.zip.
+# Builds dist/Zaslon.app (Apple Silicon + Intel), dist/Zaslon-macos.zip and dist/Zaslon-macos.dmg.
+# The zip is what install.sh and the built-in updater download; the dmg is for the website's download button.
 # Signed ad-hoc: free, and enough for install.sh, which downloads without the quarantine flag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -7,7 +8,7 @@ cd "$(dirname "$0")/.."
 VERSION="${VERSION:-$(git describe --tags --always 2>/dev/null || echo dev)}"
 VERSION="${VERSION#v}"
 APP=dist/Zaslon.app
-rm -rf "$APP" dist/Zaslon-macos.zip build/mac
+rm -rf "$APP" dist/Zaslon-macos.zip dist/Zaslon-macos.dmg build/mac
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/mac
 
 for arch in arm64 amd64; do
@@ -44,4 +45,10 @@ EOF
 
 codesign --force --deep --sign - "$APP"
 (cd dist && ditto -c -k --keepParent Zaslon.app Zaslon-macos.zip)
+
+# Disk image: the app next to a link to /Applications, so it's dragged across.
+mkdir -p build/mac/dmg
+ditto "$APP" build/mac/dmg/Zaslon.app
+ln -s /Applications build/mac/dmg/Applications
+hdiutil create -volname Zaslon -srcfolder build/mac/dmg -fs HFS+ -format UDZO -ov dist/Zaslon-macos.dmg >/dev/null
 echo "built $APP ($VERSION)"

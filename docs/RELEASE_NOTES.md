@@ -16,7 +16,8 @@ irm https://raw.githubusercontent.com/electronduke5/zaslon/main/scripts/install.
 
 | Файл | Для чего |
 |---|---|
-| `Zaslon-macos.zip` | macOS 11+, Apple Silicon и Intel |
+| `Zaslon-macos.dmg` | macOS 13+, Apple Silicon и Intel: открыть и перетащить в «Программы» |
+| `Zaslon-macos.zip` | то же приложение архивом (его скачивают install.sh и автообновление) |
 | `zaslon-windows-amd64.exe` | Windows 10/11 x64 |
 | `zaslon-windows-arm64.exe` | Windows на ARM |
 | `zaslon-linux-*.tar.gz` | Linux x64 / ARM64 |

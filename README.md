@@ -100,8 +100,8 @@ curl -fsSL https://raw.githubusercontent.com/electronduke5/zaslon/main/scripts/i
 <details>
 <summary>Установить вручную, без Терминала</summary>
 
-1. Скачайте `Zaslon-macos.zip` со страницы [последнего релиза](https://github.com/electronduke5/zaslon/releases/latest) и распакуйте.
-2. Перетащите `Zaslon.app` в «Программы».
+1. Скачайте `Zaslon-macos.dmg` со страницы [последнего релиза](https://github.com/electronduke5/zaslon/releases/latest) и откройте.
+2. Перетащите `Zaslon.app` на ярлык «Программы» в том же окне.
 3. Первый запуск: **правый клик по Zaslon → Открыть → Открыть.** Приложение не заверено в Apple (это платно, 99 $ в год), поэтому macOS спросит один раз.
 4. На macOS 15 и новее вместо кнопки «Открыть» будет только «Готово». Тогда: Системные настройки → Конфиденциальность и безопасность → внизу «Zaslon заблокирован» → **Всё равно открыть**.
 
