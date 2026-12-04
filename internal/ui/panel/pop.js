@@ -93,8 +93,9 @@ function country(c) {
 
 // The app's real icon when Zaslon found it, else its first letter on a colour.
 function av(a) {
-  return a.icon ? `<img class="av icon" src="/api/icon/${encodeURIComponent(a.id)}" alt="">`
-    : `<span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span>`;
+  if (a.icon) return `<img class="av icon" src="/api/icon/${encodeURIComponent(a.id)}" alt="">`;
+  if (a.logo) return `<span class="av logo" style="background:${esc(a.logo.bg)}"><img src="logos/${esc(a.logo.file)}.svg" alt=""></span>`;
+  return `<span class="av" style="${avatar(a.name)}">${esc(a.name[0])}</span>`;
 }
 
 function avatar(name) {

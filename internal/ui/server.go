@@ -202,6 +202,7 @@ type appJSON struct {
 	Cat     string    `json:"cat,omitempty"`
 	Here    bool      `json:"here"` // installed, or seen running on this computer
 	Icon    bool      `json:"icon,omitempty"` // /api/icon/<id> has the app's real icon
+	Logo    *logo     `json:"logo,omitempty"` // else a brand logo, if there is one
 	Match   []string  `json:"match,omitempty"`
 	Enabled bool      `json:"enabled"`
 	Running bool      `json:"running"`
@@ -236,6 +237,9 @@ func (s *Server) state(w http.ResponseWriter, _ *http.Request) {
 	s.apps.noteRunning(snap.Running)
 	for _, p := range procs.Presets {
 		a := appJSON{ID: p.ID, Name: p.Name, Browser: p.Browser, Cat: p.Cat, Here: installed[p.ID] || seen[p.ID], Enabled: slices.Contains(cfg.Apps, p.ID), Running: running[p.ID], Status: groupStatus[p.Name], Icon: s.apps.iconPath(p.ID) != ""}
+		if l, ok := logos[p.ID]; ok && !a.Icon {
+			a.Logo = &l
+		}
 		if r, ok := cfg.AppRules[p.ID]; ok {
 			rj := ruleOf(r)
 			a.Rule = &rj

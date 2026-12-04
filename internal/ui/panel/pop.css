@@ -192,3 +192,4 @@ html.win .pop { background: none; }
 /* the first-start card offers apps as chips, not rows */
 .ob .apps { flex-direction: row; flex-wrap: wrap; gap: 6px; border-top: 0; }
 .av.icon { background: none; object-fit: contain; border-radius: 0; }
+.av.logo img { width: 14px; height: 14px; display: block; }

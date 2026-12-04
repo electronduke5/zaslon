@@ -17,3 +17,6 @@ https://github.com/ef1m03/kordon/releases, у каждой есть аттест
 Fonts in internal/ui/panel/fonts: Golos Text (Copyright 2019 The Golos Text Project Authors) and
 Unbounded (Copyright 2022 The Unbounded Project Authors), both under the SIL Open Font License 1.1;
 the license texts are next to the font files.
+
+Brand logos in internal/ui/panel/logos: Simple Icons (https://simpleicons.org), CC0-1.0.
+The logos are trademarks of their owners and only name the apps.

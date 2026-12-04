@@ -100,4 +100,5 @@ VERSION=1.2.2-zaslon bash scripts/build-mac.sh   # dist/Zaslon.app, dist/Zaslon-
   have been paused. Protected apps are rows with their state on the right.
 - Real app icons on macOS: the panel and the tray window draw each app's icon
   from its .app on this computer (`/api/icon/<id>`, rendered by AppKit, never
-  bundled); apps not found keep the letter.
+  bundled); apps not found show a Simple Icons logo (CC0) on the brand colour,
+  or the letter when there is none.
