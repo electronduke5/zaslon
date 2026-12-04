@@ -24,6 +24,7 @@ func TestParseTrace(t *testing.T) {
 func TestClaudeCodeProxy(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // the home folder on Windows
 	if ClaudeCodeProxy() != nil {
 		t.Fatal("proxy without settings.json")
 	}
