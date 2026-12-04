@@ -6,10 +6,32 @@
 <title>Заслон — приложения замирают, когда VPN отваливается</title>
 <meta name="description" content="Заслон замораживает выбранные приложения, как только меняется IP или пропадает VPN, и отпускает их, когда адрес снова правильный. macOS, Windows, Linux. Бесплатно и с открытым кодом.">
 <meta name="color-scheme" content="light dark">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://zaslon.gripa.ru/">
+<meta name="theme-color" content="#F2F4F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0D0F" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Заслон">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://zaslon.gripa.ru/">
+<meta property="og:title" content="Заслон — приложения замирают, когда VPN отваливается">
+<meta property="og:description" content="Выбранные программы встают на паузу, когда VPN отваливается, и продолжают с той же строчки, когда адрес снова правильный. Бесплатно, macOS · Windows · Linux.">
+<meta property="og:image" content="https://zaslon.gripa.ru/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Заслон: сеть дрогнула — программы замерли">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Заслон — приложения замирают, когда VPN отваливается">
+<meta name="twitter:description" content="Выбранные программы встают на паузу, когда VPN отваливается. Бесплатно, с открытым кодом.">
+<meta name="twitter:image" content="https://zaslon.gripa.ru/img/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://zaslon.gripa.ru/#site", "url": "https://zaslon.gripa.ru/", "name": "Заслон", "inLanguage": "ru"}, {"@type": "SoftwareApplication", "@id": "https://zaslon.gripa.ru/#app", "name": "Заслон", "alternateName": "Zaslon", "url": "https://zaslon.gripa.ru/", "description": "Заслон замораживает выбранные приложения, как только меняется IP или пропадает VPN, и отпускает их, когда адрес снова правильный. macOS, Windows, Linux. Бесплатно и с открытым кодом.", "applicationCategory": "SecurityApplication", "operatingSystem": "macOS 13+, Windows 10, Windows 11, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "downloadUrl": "https://github.com/electronduke5/zaslon/releases/latest", "codeRepository": "https://github.com/electronduke5/zaslon", "image": "https://zaslon.gripa.ru/img/og.png", "inLanguage": "ru"}, {"@type": "FAQPage", "@id": "https://zaslon.gripa.ru/#faq", "mainEntity": [{"@type": "Question", "name": "Это VPN?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Заслон не шифрует трафик и не меняет адрес — он работает рядом с вашим VPN и следит, чтобы нужные программы не выходили в сеть с неправильного IP."}}, {"@type": "Question", "name": "Сколько стоит?", "acceptedAnswer": {"@type": "Answer", "text": "Нисколько. Заслон бесплатный и распространяется с открытым кодом под GPL-3.0."}}, {"@type": "Question", "name": "С какими VPN работает?", "acceptedAnswer": {"@type": "Answer", "text": "С любыми: обычный туннель, режим прокси, раздельная маршрутизация. Заслон смотрит на итоговый адрес, который видят сервисы, а не на то, как устроен клиент."}}, {"@type": "Question", "name": "Что будет, если VPN не вернётся?", "acceptedAnswer": {"@type": "Answer", "text": "По умолчанию программы ждут замороженными сколько угодно. Можно закрыть их сразу кнопкой «Закрыть сейчас» или включить автоматическое закрытие через заданное время."}}, {"@type": "Question", "name": "Я работаю с ИИ в браузере — подойдёт?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Браузер можно защитить целиком — удобно держать отдельный под ИИ. Или поставить расширение: оно ставит на паузу только выбранные сайты, остальные вкладки живут."}}, {"@type": "Question", "name": "Как защитить одну команду, а не весь терминал?", "acceptedAnswer": {"@type": "Answer", "text": "zaslon run -- ваша-команда. Команда стартует только после проверки IP, замирает при обрыве и возвращает свой код выхода."}}]}]}</script>
 <script>
 (function(){var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;})();
 </script>
+<link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/etude-noire-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -524,8 +546,22 @@ footer nav a:hover{color:var(--snow)}
   .reveal{opacity:1;transform:none}
 }
 </style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114885699', 'ym');
+
+    ym(114885699, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
+<noscript><div><img src="https://mc.yandex.ru/watch/114885699" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -851,18 +887,18 @@ footer nav a:hover{color:var(--snow)}
         <div class="tabs" id="osTabs"><span class="knob"></span><button class="on" data-os="mac">macOS</button><button data-os="win">Windows</button><button data-os="linux">Linux</button></div>
         <div class="pane on" data-os="mac">
           <div class="cmd"><span class="lbl">скрипт</span><code data-tpl="curl -fsSL https://raw.githubusercontent.com/{repo}/main/scripts/install.sh | sh"></code><button class="copy">копировать</button></div>
-          <a class="dl-card" id="macDl" download data-href="https://github.com/{repo}/releases/latest/download/Zaslon-macos.zip"><div><b>Заслон для Mac</b><span>macOS 13+, Apple Silicon и Intel · <i id="macFmt">.zip</i></span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
+          <a class="dl-card" id="macDl" download href="https://github.com/electronduke5/zaslon/releases/latest/download/Zaslon-macos.zip" data-href="https://github.com/{repo}/releases/latest/download/Zaslon-macos.zip"><div><b>Заслон для Mac</b><span>macOS 13+, Apple Silicon и Intel · <i id="macFmt">.zip</i></span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
         </div>
         <div class="pane" data-os="win">
           <div class="cmd"><span class="lbl">powershell</span><code data-tpl="irm https://raw.githubusercontent.com/{repo}/main/scripts/install.ps1 | iex"></code><button class="copy">копировать</button></div>
-          <a class="dl-card" download data-href="https://github.com/{repo}/releases/latest/download/zaslon-windows-amd64.exe"><div><b>Заслон для Windows</b><span>Windows 10 и 11, x64 · .exe</span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
-          <p class="dl-alt">Для ARM — <a download data-href="https://github.com/{repo}/releases/latest/download/zaslon-windows-arm64.exe">zaslon-windows-arm64.exe</a> · <a data-href="https://github.com/{repo}/releases/latest">все файлы релиза</a></p>
+          <a class="dl-card" download href="https://github.com/electronduke5/zaslon/releases/latest/download/zaslon-windows-amd64.exe" data-href="https://github.com/{repo}/releases/latest/download/zaslon-windows-amd64.exe"><div><b>Заслон для Windows</b><span>Windows 10 и 11, x64 · .exe</span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
+          <p class="dl-alt">Для ARM — <a download href="https://github.com/electronduke5/zaslon/releases/latest/download/zaslon-windows-arm64.exe" data-href="https://github.com/{repo}/releases/latest/download/zaslon-windows-arm64.exe">zaslon-windows-arm64.exe</a> · <a href="https://github.com/electronduke5/zaslon/releases/latest" data-href="https://github.com/{repo}/releases/latest">все файлы релиза</a></p>
         </div>
         <div class="pane" data-os="linux">
           <div class="cmd"><span class="lbl">скрипт</span><code data-tpl="curl -fsSL https://raw.githubusercontent.com/{repo}/main/scripts/install.sh | sh"></code><button class="copy">копировать</button></div>
           <div class="cmd"><span class="lbl">из кода</span><code data-tpl="CGO_ENABLED=0 go build ./cmd/zaslon"></code><button class="copy">копировать</button></div>
-          <a class="dl-card" download data-href="https://github.com/{repo}/releases/latest/download/zaslon-linux-amd64.tar.gz"><div><b>Заслон для Linux</b><span>x64 · .tar.gz · трей в GNOME, KDE, XFCE</span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
-          <p class="dl-alt">Для ARM64 — <a download data-href="https://github.com/{repo}/releases/latest/download/zaslon-linux-arm64.tar.gz">zaslon-linux-arm64.tar.gz</a> · <a data-href="https://github.com/{repo}/releases/latest">все файлы релиза</a></p>
+          <a class="dl-card" download href="https://github.com/electronduke5/zaslon/releases/latest/download/zaslon-linux-amd64.tar.gz" data-href="https://github.com/{repo}/releases/latest/download/zaslon-linux-amd64.tar.gz"><div><b>Заслон для Linux</b><span>x64 · .tar.gz · трей в GNOME, KDE, XFCE</span></div><span class="arr"><svg><use href="#i-down"/></svg></span></a>
+          <p class="dl-alt">Для ARM64 — <a download href="https://github.com/electronduke5/zaslon/releases/latest/download/zaslon-linux-arm64.tar.gz" data-href="https://github.com/{repo}/releases/latest/download/zaslon-linux-arm64.tar.gz">zaslon-linux-arm64.tar.gz</a> · <a href="https://github.com/electronduke5/zaslon/releases/latest" data-href="https://github.com/{repo}/releases/latest">все файлы релиза</a></p>
         </div>
       </div>
     </div>
@@ -900,9 +936,9 @@ footer nav a:hover{color:var(--snow)}
     <a class="logo" href="#top"><svg><use href="#i-logo"/></svg>Заслон</a>
     <span>Открытый код · GPL-3.0 · шрифт Etude Noire — <a href="https://creativecommons.org/licenses/by/4.0/" style="text-decoration:underline">Dimitri Antonov / Blue Curve, CC BY 4.0</a></span>
     <nav>
-      <a data-href="https://github.com/{repo}">Исходный код</a>
-      <a data-href="https://github.com/{repo}/releases">Релизы</a>
-      <a data-href="https://github.com/{repo}/blob/main/LICENSE">Лицензия</a>
+      <a href="https://github.com/electronduke5/zaslon" data-href="https://github.com/{repo}">Исходный код</a>
+      <a href="https://github.com/electronduke5/zaslon/releases" data-href="https://github.com/{repo}/releases">Релизы</a>
+      <a href="https://github.com/electronduke5/zaslon/blob/main/LICENSE" data-href="https://github.com/{repo}/blob/main/LICENSE">Лицензия</a>
     </nav>
   </div>
 </footer>
@@ -926,6 +962,23 @@ fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
     $("#macFmt").textContent = ".dmg";
   })
   .catch(() => {});
+
+/* цели Яндекс Метрики */
+const goal = (id, params) => { try { window.ym && ym(114885699, "reachGoal", id, params); } catch (e) {} };
+document.addEventListener("click", e => {
+  const a = e.target.closest("a, button");
+  if (!a) return;
+  const href = a.getAttribute("href") || "";
+  if (href.includes("/releases/latest/download/")) {
+    const file = href.split("/").pop();
+    const os = /macos/i.test(file) ? "mac" : /windows/i.test(file) ? "windows" : "linux";
+    goal("download", { os, file });
+    goal("download_" + os, { file });
+  } else if (href === "#install") goal("to_install");
+  else if (a.classList.contains("copy")) goal("copy_command", { cmd: a.previousElementSibling?.textContent?.slice(0, 60) });
+  else if (href.startsWith("https://github.com/")) goal("github");
+  else if (a.id === "toggle") goal("demo_toggle");
+});
 
 /* theme */
 $("#themeBtn").addEventListener("click", () => {
